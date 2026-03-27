@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface-container-lowest: #ffffff;
+  --color-on-background: #2c2f30;
+  --color-secondary: #a03a0f;
+  --color-tertiary-container: #ffd709;
+  --color-background: #f5f6f7;
+  --color-primary-dim: #0048b5;
+  --color-surface-container-high: #e0e3e4;
+  --color-on-primary: #f1f2ff;
+  --color-outline-variant: #abadae;
+  --color-inverse-on-surface: #9b9d9e;
+  --color-on-primary-container: #001f57;
+  --color-on-surface-variant: #595c5d;
+  --color-on-tertiary-container: #5b4b00;
+  --color-error-dim: #9f0519;
+  --color-on-primary-fixed-variant: #00276b;
+  --color-inverse-primary: #5c8bff;
+  --color-surface: #f5f6f7;
+  --color-primary: #0253cd;
+  --color-secondary-container: #ffc4b1;
+  --color-on-tertiary-fixed: #453900;
+  --color-surface-tint: #0253cd;
+  --color-secondary-dim: #902e02;
+  --color-surface-bright: #f5f6f7;
+  --color-on-error-container: #570008;
+  --color-on-secondary-fixed-variant: #922f03;
+  --color-tertiary-fixed: #ffd709;
+  --color-on-secondary-container: #832800;
+  --color-on-tertiary: #fff2cd;
+  --color-error-container: #fb5151;
+  --color-primary-fixed: #789dff;
+  --color-surface-container-low: #eff1f2;
+  --color-primary-fixed-dim: #618eff;
+  --color-surface-container: #e6e8ea;
+  --color-on-error: #ffefee;
+  --color-tertiary-dim: #5e4e00;
+  --color-on-secondary: #ffefeb;
+  --color-surface-container-highest: #dadddf;
+  --color-surface-variant: #dadddf;
+  --color-surface-dim: #d1d5d7;
+  --color-secondary-fixed-dim: #ffb196;
+  --color-tertiary-fixed-dim: #efc900;
+  --color-on-secondary-fixed: #621c00;
+  --color-on-surface: #2c2f30;
+  --color-on-primary-fixed: #000000;
+  --color-on-tertiary-fixed-variant: #665500;
+  --color-primary-container: #789dff;
+  --color-outline: #757778;
+  --color-error: #b31b25;
+  --color-secondary-fixed: #ffc4b1;
+  --color-inverse-surface: #0c0f10;
+  --color-tertiary: #6c5a00;
+
+  --font-headline: "Plus Jakarta Sans";
+  --font-body: "Inter";
+  --font-label: "Inter";
+
+  --radius-default: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  body {
+    @apply bg-surface font-body text-on-surface;
+  }
+}
+
+@layer components {
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .editorial-shadow { box-shadow: 0 24px 48px -12px rgba(44, 47, 48, 0.06); }
+}

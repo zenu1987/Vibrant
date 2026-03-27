@@ -1,0 +1,153 @@
+.seasonal {
+  padding: 4rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.section-header {
+  margin-bottom: 1rem;
+  max-width: 600px;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+  color: var(--color-text-light);
+  line-height: 1.6;
+}
+
+.seasonal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  height: 600px;
+}
+
+.seasonal-main {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  height: 100%;
+}
+
+.seasonal-main .card-image-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.seasonal-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.seasonal-main:hover img {
+  transform: scale(1.03);
+}
+
+.seasonal-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 40%);
+  z-index: 1;
+}
+
+.card-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 2.5rem;
+  z-index: 2;
+  color: white;
+}
+
+.card-title {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.explore-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid white;
+  padding-bottom: 2px;
+  width: fit-content;
+}
+
+.seasonal-small-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1.5rem;
+  height: 100%;
+}
+
+.small-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  height: 100%;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.small-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-badge {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: white;
+  z-index: 2;
+}
+
+.new-badge {
+  background-color: var(--color-primary);
+}
+
+.sale-badge {
+  background-color: #d1563e;
+}
+
+.card-content-overlay {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  color: white;
+  z-index: 2;
+}
+
+.card-content-overlay h4 {
+  font-size: 1.25rem;
+  font-family: var(--font-sans);
+}
+
+.small-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 30%);
+  z-index: 1;
+}
