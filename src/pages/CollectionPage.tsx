@@ -1,11 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { insforge, Product } from '../lib/insforge';
+import { useAppContext } from '../lib/AppContext';
+import { useCartStore } from '../store/useCartStore';
+import { useFavoritesStore } from '../store/useFavoritesStore';
+import toast from 'react-hot-toast';
 
 const CollectionPage: React.FC = () => {
   const { category } = useParams<{ category?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  
+  const navigate = useNavigate();
+  const { isLoggedIn } = useAppContext();
+  const addItem = useCartStore(state => state.addItem);
+  const { toggleFavorite, isFavorite } = useFavoritesStore();
+
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +29,7 @@ const CollectionPage: React.FC = () => {
     const fetchProducts = async () => {
       setLoading(true);
       let query = insforge.database.from('products').select('*');
-      
+
       if (category && category !== 'new-arrivals' && category !== 'sale') {
         // Simple slug to category name conversion
         const categoryName = category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
@@ -33,7 +41,7 @@ const CollectionPage: React.FC = () => {
       }
 
       const { data, error } = await query.order('created_at', { ascending: false });
-      
+
       if (error) {
         console.error('Error fetching products:', error);
       } else if (data) {
@@ -85,20 +93,29 @@ const CollectionPage: React.FC = () => {
     setSelectedColors(prev => prev.includes(color) ? prev.filter(c => c !== color) : [...prev, color]);
   };
 
-  const colors = [
-    { name: 'Emerald', hex: '#045d4d' },
-    { name: 'Maroon', hex: '#800000' },
-    { name: 'Gold', hex: '#ffd700' },
-    { name: 'Black', hex: '#000000' },
-    { name: 'White', hex: '#ffffff' }
-  ];
+  const COLOR_MAP: Record<string, string> = {
+    'Emerald Green': '#045d4d',
+    'Emerald': '#045d4d',
+    'Maroon': '#800000',
+    'Antique Gold': '#d4af37',
+    'Gold': '#ffd700',
+    'Black': '#000000',
+    'White': '#ffffff'
+  };
+
+  const availableColorNames = Array.from(new Set(allProducts.flatMap(p => p.color || [])));
+
+  const colors = availableColorNames.map(name => ({
+    name,
+    hex: COLOR_MAP[name] || name.toLowerCase().replace(/\s+/g, '')
+  }));
 
   return (
     <main className="max-w-screen-2xl mx-auto px-6 mb-24">
       {/* Page Header */}
       <header className="mt-16 mb-12">
         <h1 className="font-headline text-5xl md:text-7xl font-extrabold tracking-tighter text-on-surface leading-none max-w-3xl">
-          {category ? category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'The Emerald'} <br/> <span className="text-primary">Curated Edit</span>
+          {category ? category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'The Emerald'} <br /> <span className="text-primary">Curated Edit</span>
         </h1>
         <p className="mt-6 text-on-surface-variant text-lg max-w-xl font-medium">
           High-key essentials for the modern silhouette. Discover premium Pakistani artisanal pieces designed with regal movement and luxury comfort.
@@ -113,7 +130,7 @@ const CollectionPage: React.FC = () => {
             <div className="flex justify-between items-center mb-6">
               <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface">Size</h3>
               {(selectedSizes.length > 0 || selectedColors.length > 0 || priceRange < 1000 || selectedOccasions.length > 0) && (
-                <button 
+                <button
                   onClick={() => {
                     setSelectedSizes([]);
                     setSelectedColors([]);
@@ -128,14 +145,13 @@ const CollectionPage: React.FC = () => {
             </div>
             <div className="flex flex-wrap gap-2">
               {['XS', 'S', 'M', 'L', 'XL'].map(size => (
-                <button 
+                <button
                   key={size}
                   onClick={() => toggleSize(size)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
-                    selectedSizes.includes(size) 
-                      ? 'bg-primary text-on-primary' 
-                      : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
-                  }`}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${selectedSizes.includes(size)
+                    ? 'bg-primary text-on-primary'
+                    : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
+                    }`}
                 >
                   {size}
                 </button>
@@ -148,15 +164,14 @@ const CollectionPage: React.FC = () => {
             <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface mb-6">Color</h3>
             <div className="grid grid-cols-5 gap-4">
               {colors.map(color => (
-                <button 
+                <button
                   key={color.name}
                   onClick={() => toggleColor(color.name)}
                   title={color.name}
-                  className={`w-8 h-8 rounded-full border border-outline-variant/20 transition-all ${
-                    selectedColors.includes(color.name) 
-                      ? 'ring-2 ring-primary ring-offset-2' 
-                      : 'hover:ring-2 hover:ring-primary/20'
-                  }`}
+                  className={`w-8 h-8 rounded-full border border-outline-variant/20 transition-all ${selectedColors.includes(color.name)
+                    ? 'ring-2 ring-primary ring-offset-2'
+                    : 'hover:ring-2 hover:ring-primary/20'
+                    }`}
                   style={{ backgroundColor: color.hex }}
                 ></button>
               ))}
@@ -166,12 +181,12 @@ const CollectionPage: React.FC = () => {
           {/* Price Range */}
           <section>
             <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface mb-6">Price Range: Up to ${priceRange}</h3>
-            <input 
-              className="w-full accent-primary bg-surface-container-high h-1 rounded-full appearance-none mb-4 cursor-pointer" 
-              max="1000" 
-              min="0" 
+            <input
+              className="w-full accent-primary bg-surface-container-high h-1 rounded-full appearance-none mb-4 cursor-pointer"
+              max="1000"
+              min="0"
               step="10"
-              type="range" 
+              type="range"
               value={priceRange}
               onChange={(e) => setPriceRange(Number(e.target.value))}
             />
@@ -187,10 +202,10 @@ const CollectionPage: React.FC = () => {
             <div className="space-y-3">
               {['Bridal Couture', 'Luxury Pret', 'Wedding Guest', 'Festive Wear'].map((occasion) => (
                 <label key={occasion} className="flex items-center group cursor-pointer">
-                  <input 
+                  <input
                     checked={selectedOccasions.includes(occasion)}
                     onChange={() => toggleOccasion(occasion)}
-                    className="w-5 h-5 rounded border-none bg-surface-container-low text-primary focus:ring-primary/20" 
+                    className="w-5 h-5 rounded border-none bg-surface-container-low text-primary focus:ring-primary/20"
                     type="checkbox"
                   />
                   <span className="ml-3 text-sm font-medium text-on-surface-variant group-hover:text-on-surface transition-colors">{occasion}</span>
@@ -217,8 +232,8 @@ const CollectionPage: React.FC = () => {
             {filteredProducts.map((product) => (
               <Link key={product.id} className="group relative" to={`/product/${product.id}`}>
                 <div className="relative aspect-[3/4] overflow-hidden bg-surface-container-low rounded-2xl">
-                  <img 
-                    className="w-full h-full object-cover transition-all duration-700 scale-100 group-hover:scale-105" 
+                  <img
+                    className="w-full h-full object-cover transition-all duration-700 scale-100 group-hover:scale-105"
                     src={product.image_url}
                     alt={product.name}
                   />
@@ -227,11 +242,33 @@ const CollectionPage: React.FC = () => {
                       Sale -{Math.round((1 - product.sale_price! / product.price) * 100)}%
                     </span>
                   )}
-                  <button className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center text-on-surface-variant hover:text-secondary transition-colors z-10">
-                    <span className="material-symbols-outlined">favorite</span>
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (!isLoggedIn) navigate('/login');
+                      else {
+                        const currentlyFaved = isFavorite(product.id);
+                        toggleFavorite(product);
+                        if (!currentlyFaved) toast.success("Saved to favorites!");
+                        else toast.success("Removed from favorites");
+                      }
+                    }}
+                    className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10"
+                  >
+                    <span className="material-symbols-outlined" style={{ fontVariationSettings: isFavorite(product.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
                   </button>
                   <div className="absolute bottom-4 left-4 right-4 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                    <button className="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-full text-sm flex items-center justify-center gap-2 shadow-xl">
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (!isLoggedIn) navigate('/login');
+                        else {
+                          addItem(product);
+                          toast.success("Added to your collection!");
+                        }
+                      }}
+                      className="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-full text-sm flex items-center justify-center gap-2 shadow-xl"
+                    >
                       <span className="material-symbols-outlined text-sm">shopping_bag</span>
                       Add to Collection
                     </button>

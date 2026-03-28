@@ -1,12 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { insforge, Product } from '../lib/insforge';
+import { useAppContext } from '../lib/AppContext';
+import { useCartStore } from '../store/useCartStore';
+import { useFavoritesStore } from '../store/useFavoritesStore';
+import toast from 'react-hot-toast';
 
 const ProductPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { isLoggedIn } = useAppContext();
+  const addItem = useCartStore(state => state.addItem);
+  const { toggleFavorite, isFavorite } = useFavoritesStore();
+
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSize, setSelectedSize] = useState<string>('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -23,6 +33,9 @@ const ProductPage: React.FC = () => {
         console.error('Error fetching product:', productError);
       } else {
         setProduct(productData);
+        if (productData.size && productData.size.length > 0) {
+          setSelectedSize(productData.size[0]);
+        }
 
         // Fetch related products (same category, excluding current)
         const { data: relatedData } = await insforge.database
@@ -31,7 +44,7 @@ const ProductPage: React.FC = () => {
           .eq('category', productData.category)
           .neq('id', id)
           .limit(4);
-        
+
         if (relatedData) {
           setRelatedProducts(relatedData);
         }
@@ -67,26 +80,40 @@ const ProductPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-24">
         {/* Gallery: Kinetic Lookbook Style */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="bg-surface-container-low overflow-hidden rounded-2xl">
-            <img 
-              alt={product.name} 
-              className="w-full h-auto object-cover aspect-[4/5]" 
+          <div className="bg-surface-container-low overflow-hidden rounded-2xl relative">
+            <button
+              onClick={() => {
+                if (!isLoggedIn) navigate('/login');
+                else if (product) {
+                  const currentlyFaved = isFavorite(product.id);
+                  toggleFavorite(product);
+                  if (!currentlyFaved) toast.success("Added to favorites!");
+                  else toast.success("Removed from favorites");
+                }
+              }}
+              className="absolute top-6 right-6 w-12 h-12 bg-white/50 backdrop-blur-md rounded-full flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10"
+            >
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: isFavorite(product?.id || '') ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+            </button>
+            <img
+              alt={product.name}
+              className="w-full h-auto object-cover aspect-[4/5]"
               src={product.image_url}
             />
           </div>
           {/* Mock additional images since we only have one in DB for now */}
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-surface-container-low overflow-hidden rounded-2xl opacity-60">
-              <img 
-                alt="Detail view" 
-                className="w-full h-auto object-cover aspect-square grayscale" 
+              <img
+                alt="Detail view"
+                className="w-full h-auto object-cover aspect-square grayscale"
                 src={product.image_url}
               />
             </div>
             <div className="bg-surface-container-low overflow-hidden rounded-2xl opacity-60">
-              <img 
-                alt="Alternate view" 
-                className="w-full h-auto object-cover aspect-square sepia" 
+              <img
+                alt="Alternate view"
+                className="w-full h-auto object-cover aspect-square sepia"
                 src={product.image_url}
               />
             </div>
@@ -112,7 +139,7 @@ const ProductPage: React.FC = () => {
                 </p>
               )}
             </div>
-            
+
             {/* Size Selection */}
             <div className="mb-8">
               <div className="flex justify-between items-center mb-4">
@@ -123,14 +150,16 @@ const ProductPage: React.FC = () => {
                 {['XS', 'S', 'M', 'L', 'XL'].map((size) => {
                   const isAvailable = product.size?.includes(size);
                   return (
-                    <button 
+                    <button
                       key={size}
                       disabled={!isAvailable}
-                      className={`w-14 h-14 rounded-full flex items-center justify-center font-semibold transition-all ${
-                        isAvailable 
-                          ? 'border border-outline-variant/30 hover:border-primary hover:text-primary' 
-                          : 'bg-surface-container-highest text-on-surface-variant/30 cursor-not-allowed'
-                      }`}
+                      onClick={() => setSelectedSize(size)}
+                      className={`w-14 h-14 rounded-full flex items-center justify-center font-semibold transition-all ${!isAvailable
+                        ? 'bg-surface-container-highest text-on-surface-variant/30 cursor-not-allowed'
+                        : selectedSize === size
+                          ? 'bg-primary text-on-primary ring-2 ring-primary ring-offset-2'
+                          : 'border border-outline-variant/30 hover:border-primary hover:text-primary'
+                        }`}
                     >
                       {size}
                     </button>
@@ -141,7 +170,16 @@ const ProductPage: React.FC = () => {
 
             {/* CTA */}
             <div className="flex flex-col gap-4 mb-12">
-              <button className="w-full py-5 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg shadow-xl shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition-all">
+              <button
+                onClick={() => {
+                  if (!isLoggedIn) navigate('/login');
+                  else if (product) {
+                    addItem({ ...product, size: [selectedSize || product.size[0]] });
+                    toast.success("Added to your collection!");
+                  }
+                }}
+                className="w-full py-5 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg shadow-xl shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition-all"
+              >
                 Reserve This Piece
               </button>
               <button className="w-full py-5 rounded-full border border-outline-variant/20 font-semibold hover:bg-surface-container-low transition-colors">
@@ -196,9 +234,9 @@ const ProductPage: React.FC = () => {
             {relatedProducts.map((item) => (
               <Link key={item.id} to={`/product/${item.id}`} className="group cursor-pointer">
                 <div className="bg-surface-container-low aspect-[3/4] overflow-hidden mb-4 rounded-2xl">
-                  <img 
-                    alt={item.name} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                  <img
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src={item.image_url}
                   />
                 </div>
