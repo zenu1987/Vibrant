@@ -17,27 +17,31 @@ const ProductPage: React.FC = () => {
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedColor, setSelectedColor] = useState<string>('');
+  const [activeAccordion, setActiveAccordion] = useState<string | null>('desc');
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const fetchProductData = async () => {
       if (!id) return;
+      setLoading(true);
+      try {
+        const { data: productData, error: productError } = await insforge.database
+          .from('products')
+          .select('*')
+          .eq('id', id)
+          .single();
 
-      const { data: productData, error: productError } = await insforge.database
-        .from('products')
-        .select('*')
-        .eq('id', id)
-        .single();
+        if (productError) throw productError;
 
-      if (productError) {
-        console.error('Error fetching product:', productError);
-      } else {
         setProduct(productData);
         if (productData.size && productData.size.length > 0) {
           setSelectedSize(productData.size[0]);
         }
+        if (productData.color && productData.color.length > 0) {
+          setSelectedColor(productData.color[0]);
+        }
 
-        // Fetch related products (same category, excluding current)
         const { data: relatedData } = await insforge.database
           .from('products')
           .select('*')
@@ -45,11 +49,13 @@ const ProductPage: React.FC = () => {
           .neq('id', id)
           .limit(4);
 
-        if (relatedData) {
-          setRelatedProducts(relatedData);
-        }
+        if (relatedData) setRelatedProducts(relatedData);
+      } catch (err) {
+        console.error('Error fetching product:', err);
+        toast.error('Failed to load piece details');
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchProductData();
@@ -58,7 +64,7 @@ const ProductPage: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -66,8 +72,8 @@ const ProductPage: React.FC = () => {
   if (!product) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6">
-        <h1 className="text-4xl font-bold">Piece Not Found</h1>
-        <Link to="/collection" className="px-8 py-3 bg-primary text-on-primary rounded-full font-bold">
+        <h1 className="text-4xl font-bold font-headline">Piece Not Found</h1>
+        <Link to="/collection" className="text-black border-b border-black text-xs font-bold pb-1 uppercase tracking-widest">
           Return to Collection
         </Link>
       </div>
@@ -75,179 +81,258 @@ const ProductPage: React.FC = () => {
   }
 
   return (
-    <main className="pt-24 pb-20 max-w-screen-2xl mx-auto px-6">
-      {/* Product Main Section: Asymmetric Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-24">
-        {/* Gallery: Kinetic Lookbook Style */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="bg-surface-container-low overflow-hidden rounded-2xl relative">
+    <div className="bg-white">
+      {/* Top Breadcrumbs */}
+      <div className="max-w-[1440px] mx-auto px-6 pt-24 pb-4 flex items-center text-[11px] text-neutral-500 uppercase tracking-widest">
+        <Link className="breadcrumb-item hover:text-black" to="/">Home</Link>
+        <Link className="breadcrumb-item hover:text-black" to="/collection">Collection</Link>
+        <Link className="breadcrumb-item hover:text-black" to={`/collection/${product.category.toLowerCase().replace(/\s+/g, '-')}`}>{product.category}</Link>
+        <span className="text-black font-semibold truncate max-w-[150px]">{product.name}</span>
+      </div>
+
+      <main className="max-w-[1440px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 pb-24">
+        {/* Left Section: Multi-Image Grid */}
+        <div className="lg:col-span-8 grid grid-cols-2 gap-1.5">
+          <div className="relative aspect-[3/4] overflow-hidden bg-[#F8F8F8]">
+            {product.is_sale && (
+              <span className="absolute top-4 left-4 bg-error text-white text-[10px] px-2 py-1 font-bold z-10">SALE</span>
+            )}
+            <img alt={product.name} className="w-full h-full object-cover" src={product.image_url} />
             <button
               onClick={() => {
-                if (!isLoggedIn) navigate('/login');
-                else if (product) {
-                  const currentlyFaved = isFavorite(product.id);
-                  toggleFavorite(product);
-                  if (!currentlyFaved) toast.success("Added to favorites!");
-                  else toast.success("Removed from favorites");
-                }
+                const currentlyFaved = isFavorite(product.id);
+                toggleFavorite(product);
+                if (!currentlyFaved) toast.success("Added to favorites!");
+                else toast.success("Removed from favorites");
               }}
-              className="absolute top-6 right-6 w-12 h-12 bg-white/50 backdrop-blur-md rounded-full flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10"
+              className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center hover:bg-white transition-all shadow-sm active:scale-90 z-20"
             >
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: isFavorite(product?.id || '') ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+              <span
+                className="material-symbols-outlined !text-[20px]"
+                style={{ fontVariationSettings: isFavorite(product.id) ? "'FILL' 1" : "'FILL' 0" }}
+              >
+                favorite
+              </span>
             </button>
-            <img
-              alt={product.name}
-              className="w-full h-auto object-cover aspect-[4/5]"
-              src={product.image_url}
-            />
           </div>
-          {/* Mock additional images since we only have one in DB for now */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-surface-container-low overflow-hidden rounded-2xl opacity-60">
-              <img
-                alt="Detail view"
-                className="w-full h-auto object-cover aspect-square grayscale"
-                src={product.image_url}
-              />
-            </div>
-            <div className="bg-surface-container-low overflow-hidden rounded-2xl opacity-60">
-              <img
-                alt="Alternate view"
-                className="w-full h-auto object-cover aspect-square sepia"
-                src={product.image_url}
-              />
-            </div>
+
+          <div className="aspect-[3/4] overflow-hidden bg-[#F8F8F8]">
+            <img alt="View 2" className="w-full h-full object-cover grayscale opacity-80" src={product.image_url} />
+          </div>
+          <div className="aspect-[3/4] overflow-hidden bg-[#F8F8F8]">
+            <img alt="View 3" className="w-full h-full object-cover brightness-95" src={product.image_url} />
+          </div>
+          <div className="aspect-[3/4] overflow-hidden bg-[#F8F8F8]">
+            <img alt="View 4" className="w-full h-full object-cover scale-110 object-top" src={product.image_url} />
           </div>
         </div>
 
-        {/* Product Info: High-Impact Canvas */}
-        <div className="lg:col-span-5 flex flex-col">
-          <div className="sticky top-32">
-            <span className="text-sm font-semibold tracking-widest text-primary uppercase mb-4 block">
-              {product.category}
-            </span>
-            <h1 className="text-5xl font-extrabold tracking-tight text-on-surface mb-2 leading-tight">
-              {product.name}
-            </h1>
-            <div className="flex items-baseline gap-4 mb-10">
-              <p className={`text-2xl font-medium ${product.is_sale ? 'text-secondary' : 'text-on-surface-variant'}`}>
-                ${(product.is_sale ? product.sale_price : product.price)?.toLocaleString()}
-              </p>
-              {product.is_sale && (
-                <p className="text-lg font-medium text-on-surface-variant/50 line-through">
-                  ${product.price.toLocaleString()}
-                </p>
+        {/* Right Section: Product Details */}
+        <div className="lg:col-span-4 flex flex-col pt-2">
+          <div className="flex justify-between items-start mb-1">
+            <h1 className="text-[20px] font-bold text-black font-headline tracking-tight">{product.name}</h1>
+            <div className="flex items-center gap-1">
+              <span className="text-orange-400 text-sm">★</span>
+              <span className="text-[13px] font-bold">5.0</span>
+              <span className="text-[12px] text-neutral-400">(12)</span>
+            </div>
+          </div>
+
+          <div className="flex items-baseline gap-3 mb-3">
+            {product.is_sale ? (
+              <>
+                <span className="text-[32px] font-black tracking-tight text-error">AED {product.sale_price}</span>
+                <span className="text-[16px] text-neutral-400 line-through">AED {product.price}</span>
+              </>
+            ) : (
+              <span className="text-[32px] font-black tracking-tight text-black">AED {product.price}</span>
+            )}
+            <span className="text-[11px] text-neutral-500 uppercase tracking-widest">Inclusive of VAT</span>
+          </div>
+
+          <div className="flex items-center gap-2 mb-6 text-[12px] font-medium text-neutral-600">
+            <span className="w-5 h-5 bg-black text-white rounded-full flex items-center justify-center text-[9px] font-bold">V</span>
+            <span>Earn 45 Membership Points</span>
+          </div>
+
+          <div className="flex flex-col gap-2 mb-8 text-[12px] text-neutral-800 border-y border-neutral-100 py-4">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px]">local_shipping</span>
+              <span className="font-bold">Free Shipping on orders over AED 150</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px]">cached</span>
+              <span className="font-bold underline cursor-pointer">Easy 30-day Returns</span>
+            </div>
+          </div>
+
+          {/* Pay Installments Mockup */}
+          <div className="mb-8 p-4 border border-neutral-100 rounded-lg bg-neutral-50/50 flex items-center gap-4">
+            <div className="text-[12px] leading-tight">
+              Pay <span className="font-bold underline">4 interest-free</span> payments of <br />
+              <span className="font-bold">AED {((product.sale_price || product.price) / 4).toFixed(2)} / mo</span> with
+            </div>
+            <div className="flex gap-2 ml-auto grayscale">
+              <span className="text-[14px] font-black italic tracking-tighter">tabby</span>
+              <span className="w-px h-6 bg-neutral-300"></span>
+              <span className="text-[14px] font-black italic tracking-tighter">tamara</span>
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <p className="text-[12px] text-neutral-500 uppercase tracking-widest mb-3">
+              Color: <span className="text-black font-bold uppercase">{selectedColor || product.color?.[0] || 'Original'}</span>
+            </p>
+            <div className="flex gap-3">
+              {product.color?.map(c => (
+                <div
+                  key={c}
+                  onClick={() => setSelectedColor(c)}
+                  className={`w-10 h-10 rounded-full border-2 p-0.5 cursor-pointer transition-all duration-200 ${selectedColor === c ? 'border-primary scale-110 shadow-md' : 'border-transparent hover:border-neutral-300'
+                    }`}
+                >
+                  <div className="w-full h-full rounded-full shadow-inner" style={{ backgroundColor: c.toLowerCase() }}></div>
+                </div>
+              )) || (
+                  <div className="w-10 h-10 rounded-full border-2 border-black p-0.5">
+                    <div className="w-full h-full rounded-full bg-slate-400"></div>
+                  </div>
+                )}
+            </div>
+          </div>
+
+          {/* Size Selection */}
+          <div className="mb-8">
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-[12px] text-neutral-500 uppercase tracking-widest font-bold">Size: {selectedSize}</span>
+              <button className="text-[11px] font-bold border-b border-black pb-0.5 tracking-widest">SIZE GUIDE</button>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(size => {
+                const available = product.size?.includes(size);
+                return (
+                  <button
+                    key={size}
+                    onClick={() => available && setSelectedSize(size)}
+                    disabled={!available}
+                    className={`size-box h-12 flex items-center justify-center text-[12px] font-bold ${!available ? 'opacity-20 cursor-not-allowed' :
+                      selectedSize === size ? 'bg-black text-white border-black' : 'bg-white text-black'
+                      }`}
+                  >
+                    {size}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <button
+            onClick={() => {
+              addItem({
+                ...product,
+                size: [selectedSize || product.size[0]],
+                color: [selectedColor || product.color[0]]
+              });
+              toast.success("Added to your basket!");
+            }}
+            className="w-full bg-black text-white py-[20px] text-[12px] font-black tracking-[0.2em] uppercase hover:bg-neutral-800 transition-all duration-300 mb-8 active:scale-[0.98]"
+          >
+            Add to Basket
+          </button>
+
+          {/* Delivery Estimation */}
+          <div className="border border-neutral-100 rounded-lg p-5 mb-10 bg-white shadow-sm">
+            <div className="flex items-start gap-4 mb-4">
+              <span className="material-symbols-outlined !text-[28px] text-black">local_shipping</span>
+              <div>
+                <div className="text-[14px] font-black text-black leading-tight">Fast Delivery arriving by</div>
+                <div className="text-[13px] text-primary font-bold mt-0.5">Wednesday, 2nd April</div>
+                <div className="text-[11px] text-neutral-500 mt-1 uppercase tracking-widest">Order within 14h 22m</div>
+              </div>
+            </div>
+            <button className="w-full py-2 border border-neutral-100 rounded text-[11px] font-bold uppercase tracking-widest hover:bg-neutral-50">
+              Check availability in store
+            </button>
+          </div>
+
+          {/* Accordions */}
+          <div className="border-t border-neutral-100 divide-y divide-neutral-100">
+            <div className="py-5 bg-white">
+              <button
+                onClick={() => setActiveAccordion(activeAccordion === 'desc' ? null : 'desc')}
+                className="w-full flex justify-between items-center outline-none group"
+              >
+                <span className="text-[13px] font-bold uppercase tracking-widest">Description & Care</span>
+                <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'desc' ? 'rotate-180' : ''}`}>expand_more</span>
+              </button>
+              {activeAccordion === 'desc' && (
+                <div className="mt-4 text-[13px] text-neutral-600 leading-relaxed font-body">
+                  <p className="mb-4">{product.description}</p>
+                  <ul className="list-disc pl-5 space-y-2">
+                    <li>Premium lightweight fabric blend</li>
+                    <li>Artisanal hand-finished detailing</li>
+                    <li>Occasion: {product.occasion}</li>
+                    <li>Designed for a relaxed yet refined fit</li>
+                  </ul>
+                </div>
               )}
             </div>
 
-            {/* Size Selection */}
-            <div className="mb-8">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-sm">Select Size (Customization Available)</h3>
-                <button className="text-xs font-semibold text-primary underline underline-offset-4 outline-none">Size Guide</button>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {['XS', 'S', 'M', 'L', 'XL'].map((size) => {
-                  const isAvailable = product.size?.includes(size);
-                  return (
-                    <button
-                      key={size}
-                      disabled={!isAvailable}
-                      onClick={() => setSelectedSize(size)}
-                      className={`w-14 h-14 rounded-full flex items-center justify-center font-semibold transition-all ${!isAvailable
-                        ? 'bg-surface-container-highest text-on-surface-variant/30 cursor-not-allowed'
-                        : selectedSize === size
-                          ? 'bg-primary text-on-primary ring-2 ring-primary ring-offset-2'
-                          : 'border border-outline-variant/30 hover:border-primary hover:text-primary'
-                        }`}
-                    >
-                      {size}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* CTA */}
-            <div className="flex flex-col gap-4 mb-12">
+            <div className="py-5 bg-white">
               <button
-                onClick={() => {
-                  if (!isLoggedIn) navigate('/login');
-                  else if (product) {
-                    addItem({ ...product, size: [selectedSize || product.size[0]] });
-                    toast.success("Added to your collection!");
-                  }
-                }}
-                className="w-full py-5 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg shadow-xl shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                onClick={() => setActiveAccordion(activeAccordion === 'spec' ? null : 'spec')}
+                className="w-full flex justify-between items-center outline-none"
               >
-                Reserve This Piece
+                <span className="text-[13px] font-bold uppercase tracking-widest">Fabric & Logistics</span>
+                <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'spec' ? 'rotate-180' : ''}`}>expand_more</span>
               </button>
-              <button className="w-full py-5 rounded-full border border-outline-variant/20 font-semibold hover:bg-surface-container-low transition-colors">
-                Book Virtual Consultation
-              </button>
-            </div>
-
-            {/* Details Section */}
-            <div className="border-t border-outline-variant/10 pt-8">
-              <h3 className="font-bold text-lg mb-4">Product Details</h3>
-              <ul className="space-y-3 text-on-surface-variant leading-relaxed">
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
-                  {product.description}
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
-                  Perfect for {product.occasion}
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
-                  Available in: {product.color?.join(', ')}
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
-                  Exquisite artisanal hand-embroidery
-                </li>
-              </ul>
+              {activeAccordion === 'spec' && (
+                <div className="mt-4 text-[13px] text-neutral-600 space-y-3 font-body">
+                  <div className="flex justify-between py-1 border-b border-neutral-50">
+                    <span className="font-bold">Material</span>
+                    <span>100% Organza Silk</span>
+                  </div>
+                  <div className="flex justify-between py-1 border-b border-neutral-50">
+                    <span className="font-bold">Shipping Weight</span>
+                    <span>0.85 kg</span>
+                  </div>
+                  <div className="flex justify-between py-1 border-b border-neutral-50">
+                    <span className="font-bold">Product ID</span>
+                    <span className="uppercase">{product.id.split('-')[0]}</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* Related Items Carousel */}
+      {/* Suggested Products Section */}
       {relatedProducts.length > 0 && (
-        <section className="mt-32">
-          <div className="flex justify-between items-end mb-10">
-            <div>
-              <h2 className="text-4xl font-extrabold tracking-tight">The {product.category} Collection</h2>
-              <p className="text-on-surface-variant mt-2">More cinematic silhouettes for the royal aesthetic.</p>
+        <section className="bg-[#F9F9F9] py-24 border-t border-neutral-100">
+          <div className="max-w-[1440px] mx-auto px-6">
+            <div className="flex flex-col items-center text-center mb-16">
+              <h2 className="text-[32px] font-black font-headline tracking-tighter uppercase mb-2">Complete The Look</h2>
+              <p className="text-[13px] text-neutral-500 uppercase tracking-widest italic font-serif">You might also appreciate these silhouettes from {product.category}</p>
             </div>
-            <div className="hidden md:flex gap-4">
-              <button className="w-12 h-12 rounded-full border border-outline-variant/30 flex items-center justify-center hover:bg-white transition-colors">
-                <span className="material-symbols-outlined">chevron_left</span>
-              </button>
-              <button className="w-12 h-12 rounded-full border border-outline-variant/30 flex items-center justify-center hover:bg-white transition-colors">
-                <span className="material-symbols-outlined">chevron_right</span>
-              </button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {relatedProducts.map(item => (
+                <Link key={item.id} to={`/product/${item.id}`} className="group bg-white p-4 shadow-sm hover:shadow-xl transition-all duration-500">
+                  <div className="aspect-[3/4] overflow-hidden mb-4 bg-[#F8F8F8]">
+                    <img alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src={item.image_url} />
+                  </div>
+                  <div className="text-center">
+                    <h4 className="text-[14px] font-bold mb-1 italic font-serif">{item.name}</h4>
+                    <p className="text-[12px] font-black">AED {item.price}</p>
+                  </div>
+                </Link>
+              ))}
             </div>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {relatedProducts.map((item) => (
-              <Link key={item.id} to={`/product/${item.id}`} className="group cursor-pointer">
-                <div className="bg-surface-container-low aspect-[3/4] overflow-hidden mb-4 rounded-2xl">
-                  <img
-                    alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    src={item.image_url}
-                  />
-                </div>
-                <h4 className="font-bold text-on-surface">{item.name}</h4>
-                <p className="text-on-surface-variant text-sm">${item.price.toLocaleString()}</p>
-              </Link>
-            ))}
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 };
 

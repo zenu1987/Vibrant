@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { insforge } from '../lib/insforge';
 import { useAppContext } from '../lib/AppContext';
 
@@ -10,7 +10,10 @@ const Login: React.FC = () => {
     const [otp, setOtp] = useState('');
 
     const navigate = useNavigate();
+    const location = useLocation();
     const { checkSession } = useAppContext();
+
+    const from = (location.state as any)?.from || -1;
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -27,7 +30,7 @@ const Login: React.FC = () => {
                 }
             } else {
                 await checkSession();
-                navigate(-1); // Go back to where they came from
+                navigate(from, { replace: true });
             }
         }
     };
@@ -43,7 +46,7 @@ const Login: React.FC = () => {
                 alert(error.message);
             } else {
                 await checkSession();
-                navigate(-1);
+                navigate(from, { replace: true });
             }
         }
     };

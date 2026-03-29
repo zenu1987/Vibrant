@@ -28,10 +28,12 @@ export default function Navbar() {
       <nav className="flex justify-between items-center w-full px-6 py-4 max-w-screen-2xl mx-auto">
         <Link className="text-2xl font-extrabold tracking-tighter text-slate-900 outline-none" to="/">Vibrant Editorial</Link>
         <div className="hidden md:flex items-center gap-8">
-          {categories.slice(0, 4).map(cat => (
-            <Link key={cat} className="text-slate-600 font-medium hover:text-blue-600 transition-colors duration-200" to={`/collection/${cat.toLowerCase().replace(/\s+/g, '-')}`}>{cat}</Link>
-          ))}
-          <Link className="text-blue-700 border-b-2 border-blue-700 pb-1 font-bold hover:text-blue-600 transition-colors duration-200" to="/collection">All Collections</Link>
+          <Link className="nav-link" to="/collection/new-in">New In</Link>
+          <Link className="nav-link" to="/collection/floral-collection">Dress Collection</Link>
+          <Link className="nav-link" to="/collection/eid-luxe">Eid Luxe</Link>
+          <Link className="nav-link" to="/collection/modern-pret">Pret</Link>
+          <Link className="nav-link" to="/collection/unstitched">Unstitched</Link>
+          <Link className="text-blue-700 border-b-2 border-blue-700 pb-1 font-bold hover:text-blue-600 transition-colors duration-200" to="/collection">All</Link>
         </div>
         <div className="flex items-center gap-6">
           <div className="hidden lg:flex items-center bg-surface-container-low px-4 py-2 rounded-full">
@@ -43,6 +45,17 @@ export default function Navbar() {
             />
           </div>
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate('/cart')}
+              className="relative hover:text-blue-600 transition-transform active:scale-90"
+            >
+              <span className="material-symbols-outlined">shopping_bag</span>
+              {cartItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-secondary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                  {cartItems}
+                </span>
+              )}
+            </button>
             {isLoggedIn ? (
               <>
                 <button
@@ -59,17 +72,6 @@ export default function Navbar() {
                   {favoriteItems > 0 && (
                     <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                       {favoriteItems}
-                    </span>
-                  )}
-                </button>
-                <button
-                  onClick={() => navigate('/cart')}
-                  className="relative hover:text-blue-600 transition-transform active:scale-90"
-                >
-                  <span className="material-symbols-outlined">shopping_bag</span>
-                  {cartItems > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-secondary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                      {cartItems}
                     </span>
                   )}
                 </button>

@@ -2,19 +2,22 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
 import { useAppContext } from '../lib/AppContext';
+import toast from 'react-hot-toast';
 
 const Cart: React.FC = () => {
     const { items, updateQuantity, removeItem, getSubtotal } = useCartStore();
     const { isLoggedIn } = useAppContext();
     const navigate = useNavigate();
 
-    useEffect(() => {
+    const handleCheckout = () => {
         if (!isLoggedIn) {
-            navigate('/login', { replace: true });
+            navigate('/login', { state: { from: '/cart' } });
+            toast.error("Please sign in to complete your order");
+        } else {
+            // Proceed to actual checkout/payment
+            toast.success("Proceeding to secure checkout...");
         }
-    }, [isLoggedIn, navigate]);
-
-    if (!isLoggedIn) return null;
+    };
 
     const subtotal = getSubtotal();
     const shipping = subtotal > 0 ? 0 : 0; // Complimentary shipping
@@ -131,6 +134,7 @@ const Cart: React.FC = () => {
                         </div>
                         <button
                             disabled={items.length === 0}
+                            onClick={handleCheckout}
                             className={`w-full py-5 rounded-full font-bold text-lg flex items-center justify-center gap-2 mb-6 transition-all duration-200 ${items.length > 0
                                 ? 'bg-gradient-to-br from-[#0052CC] to-[#3373D4] text-white hover:shadow-lg active:scale-95'
                                 : 'bg-surface-container-highest text-on-surface-variant cursor-not-allowed opacity-50'

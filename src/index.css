@@ -70,7 +70,83 @@
 }
 
 @layer components {
-  .hide-scrollbar::-webkit-scrollbar { display: none; }
-  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  .editorial-shadow { box-shadow: 0 24px 48px -12px rgba(44, 47, 48, 0.06); }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .editorial-shadow {
+    box-shadow: 0 24px 48px -12px rgba(44, 47, 48, 0.06);
+  }
+
+  /* Full-page scroll snapping utilities */
+  .snap-y {
+    scroll-snap-type: y mandatory;
+  }
+
+  .snap-start {
+    scroll-snap-align: start;
+  }
+
+  .snap-always {
+    scroll-snap-stop: always;
+  }
+
+  /* Custom scrollbar for better editorial feel */
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f5f6f7;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #dadddf;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #0253cd;
+  }
+
+  .filter-select {
+    @apply appearance-none bg-white border border-black text-[12px] px-4 py-2 pr-8 leading-tight focus:outline-none cursor-pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+
+  .nav-link {
+    @apply text-[13px] font-medium text-on-surface hover:text-black transition-colors uppercase tracking-wider;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .breadcrumb-item:not(:last-child)::after {
+    content: '›';
+    margin: 0 8px;
+    color: #a3a3a3;
+  }
+
+  .size-box {
+    border: 1px solid #e5e5e5;
+    transition: all 0.2s;
+  }
+
+  .size-box:hover {
+    border-color: #1a1a1a;
+  }
 }

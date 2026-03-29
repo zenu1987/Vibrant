@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { insforge, Product } from '../lib/insforge';
 import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
@@ -18,305 +18,284 @@ const CollectionPage: React.FC = () => {
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filter States
-  const [selectedSizes, setSelectedSizes] = useState<string[]>(searchParams.get('size')?.split(',').filter(Boolean) || []);
-  const [selectedColors, setSelectedColors] = useState<string[]>(searchParams.get('color')?.split(',').filter(Boolean) || []);
-  const [priceRange, setPriceRange] = useState<number>(Number(searchParams.get('price')) || 1000);
-  const [selectedOccasions, setSelectedOccasions] = useState<string[]>(searchParams.get('occasion')?.split(',').filter(Boolean) || []);
+  // Filters State
+  const [selectedCategory, setSelectedCategory] = useState<string>(category || 'ALL');
+  const [priceRange, setPriceRange] = useState<string>('ALL');
+  const [selectedSize, setSelectedSize] = useState<string>('ALL');
+  const [selectedColor, setSelectedColor] = useState<string>('ALL');
+  const [sortOrder, setSortOrder] = useState<string>('Newest');
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     const fetchProducts = async () => {
       setLoading(true);
-      let query = insforge.database.from('products').select('*');
-
-      if (category && category !== 'new-arrivals' && category !== 'sale') {
-        // Simple slug to category name conversion
-        const categoryName = category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-        query = query.ilike('category', `%${categoryName}%`);
+      try {
+        const { data, error } = await insforge.database.from('products').select('*');
+        if (error) throw error;
+        setAllProducts(data || []);
+      } catch (err) {
+        console.error('Error fetching products:', err);
+        toast.error('Failed to load products');
+      } finally {
+        setLoading(false);
       }
-
-      if (category === 'sale') {
-        query = query.eq('is_sale', true);
-      }
-
-      const { data, error } = await query.order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching products:', error);
-      } else if (data) {
-        setAllProducts(data);
-      }
-      setLoading(false);
     };
     fetchProducts();
-  }, [category]);
+  }, []);
 
   useEffect(() => {
     let result = [...allProducts];
 
-    if (selectedSizes.length > 0) {
-      result = result.filter(p => p.size.some(s => selectedSizes.includes(s)));
+    // Category Filter
+    if (selectedCategory !== 'ALL') {
+      result = result.filter(p => p.category.toLowerCase().replace(/\s+/g, '-') === selectedCategory.toLowerCase().replace(/\s+/g, '-'));
     }
 
-    if (selectedColors.length > 0) {
-      result = result.filter(p => p.color.some(c => selectedColors.includes(c)));
+    // Color Filter
+    if (selectedColor !== 'ALL') {
+      result = result.filter(p => p.color.some(c => c.toLowerCase() === selectedColor.toLowerCase()));
     }
 
-    result = result.filter(p => p.price <= priceRange || (p.is_sale && p.sale_price! <= priceRange));
+    // Size Filter
+    if (selectedSize !== 'ALL') {
+      result = result.filter(p => p.size.includes(selectedSize));
+    }
 
-    if (selectedOccasions.length > 0) {
-      result = result.filter(p => selectedOccasions.includes(p.occasion));
+    // Price Filter
+    if (priceRange !== 'ALL') {
+      const [min, max] = priceRange.split('-').map(v => parseInt(v.replace(/[^0-9]/g, '')));
+      result = result.filter(p => {
+        const pPrice = p.sale_price || p.price;
+        if (max) return pPrice >= min && pPrice <= max;
+        return pPrice >= min;
+      });
+    }
+
+    // Search query from URL
+    const query = searchParams.get('q');
+    if (query) {
+      result = result.filter(p =>
+        p.name.toLowerCase().includes(query.toLowerCase()) ||
+        p.description.toLowerCase().includes(query.toLowerCase())
+      );
+    }
+
+    // Sorting
+    if (sortOrder === 'Price: Low to High') {
+      result.sort((a, b) => (a.sale_price || a.price) - (b.sale_price || b.price));
+    } else if (sortOrder === 'Price: High to Low') {
+      result.sort((a, b) => (b.sale_price || b.price) - (a.sale_price || a.price));
+    } else if (sortOrder === 'Newest') {
+      result.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     }
 
     setFilteredProducts(result);
+  }, [allProducts, selectedCategory, selectedColor, selectedSize, priceRange, sortOrder, searchParams]);
 
-    // Update URL params
-    const params: Record<string, string> = {};
-    if (selectedSizes.length > 0) params.size = selectedSizes.join(',');
-    if (selectedColors.length > 0) params.color = selectedColors.join(',');
-    if (priceRange < 1000) params.price = priceRange.toString();
-    if (selectedOccasions.length > 0) params.occasion = selectedOccasions.join(',');
-    setSearchParams(params, { replace: true });
+  const uniqueCategories = useMemo(() => {
+    const cats = Array.from(new Set(allProducts.map(p => p.category)));
+    return cats;
+  }, [allProducts]);
 
-  }, [allProducts, selectedSizes, selectedColors, priceRange, selectedOccasions, setSearchParams]);
-
-  const toggleSize = (size: string) => {
-    setSelectedSizes(prev => prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]);
-  };
-
-  const toggleOccasion = (occasion: string) => {
-    setSelectedOccasions(prev => prev.includes(occasion) ? prev.filter(o => o !== occasion) : [...prev, occasion]);
-  };
-
-  const toggleColor = (color: string) => {
-    setSelectedColors(prev => prev.includes(color) ? prev.filter(c => c !== color) : [...prev, color]);
-  };
-
-  const COLOR_MAP: Record<string, string> = {
-    'Emerald Green': '#045d4d',
-    'Emerald': '#045d4d',
-    'Maroon': '#800000',
-    'Antique Gold': '#d4af37',
-    'Gold': '#ffd700',
-    'Black': '#000000',
-    'White': '#ffffff'
-  };
-
-  const availableColorNames = Array.from(new Set(allProducts.flatMap(p => p.color || [])));
-
-  const colors = availableColorNames.map(name => ({
-    name,
-    hex: COLOR_MAP[name] || name.toLowerCase().replace(/\s+/g, '')
-  }));
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
-    <main className="max-w-screen-2xl mx-auto px-6 mb-24">
-      {/* Page Header */}
-      <header className="mt-16 mb-12">
-        <h1 className="font-headline text-5xl md:text-7xl font-extrabold tracking-tighter text-on-surface leading-none max-w-3xl">
-          {category ? category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'The Emerald'} <br /> <span className="text-primary">Curated Edit</span>
-        </h1>
-        <p className="mt-6 text-on-surface-variant text-lg max-w-xl font-medium">
-          High-key essentials for the modern silhouette. Discover premium Pakistani artisanal pieces designed with regal movement and luxury comfort.
-        </p>
-      </header>
+    <main className="max-w-[1600px] mx-auto px-8 pt-24 pb-20">
+      {/* Breadcrumbs */}
+      <div className="flex items-center space-x-2 text-[11px] text-on-surface-variant mb-6">
+        <Link className="hover:underline" to="/">Home</Link>
+        <span className="text-[10px]">▶</span>
+        <span className="text-on-surface uppercase tracking-wider">
+          {selectedCategory === 'ALL' ? 'All Collections' : selectedCategory.replace(/-/g, ' ')}
+        </span>
+      </div>
 
-      <div className="flex flex-col md:flex-row gap-12">
-        {/* Sidebar Filters */}
-        <aside className="w-full md:w-64 flex-shrink-0 space-y-10">
-          {/* Size Filter */}
-          <section>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface">Size</h3>
-              {(selectedSizes.length > 0 || selectedColors.length > 0 || priceRange < 1000 || selectedOccasions.length > 0) && (
-                <button
-                  onClick={() => {
-                    setSelectedSizes([]);
-                    setSelectedColors([]);
-                    setPriceRange(1000);
-                    setSelectedOccasions([]);
-                  }}
-                  className="text-[10px] font-bold uppercase tracking-widest text-primary hover:underline"
-                >
-                  Clear All
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {['XS', 'S', 'M', 'L', 'XL'].map(size => (
-                <button
-                  key={size}
-                  onClick={() => toggleSize(size)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${selectedSizes.includes(size)
-                    ? 'bg-primary text-on-primary'
-                    : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest'
-                    }`}
-                >
-                  {size}
-                </button>
+      {/* Page Header & Filter Bar */}
+      <div className="mb-12">
+        <div className="flex flex-col items-center text-center mb-10">
+          <h1 className="text-[32px] md:text-[40px] font-bold text-on-surface tracking-tight mb-2 capitalize">
+            {selectedCategory === 'ALL' ? 'Our Collections' : selectedCategory.replace(/-/g, ' ')}
+          </h1>
+          <p className="text-[13px] text-on-surface-variant italic">
+            {filteredProducts.length} Products found in this selection
+          </p>
+        </div>
+
+        {/* Centered Filter Bar */}
+        <div className="flex flex-wrap items-center justify-center gap-4 py-8 border-y border-outline">
+          <div className="relative">
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="filter-select min-w-[160px]"
+            >
+              <option value="ALL">ALL CATEGORIES</option>
+              {uniqueCategories.map(cat => (
+                <option key={cat} value={cat.toLowerCase().replace(/\s+/g, '-')}>{cat.toUpperCase()}</option>
               ))}
-            </div>
-          </section>
-
-          {/* Color Filter */}
-          <section>
-            <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface mb-6">Color</h3>
-            <div className="grid grid-cols-5 gap-4">
-              {colors.map(color => (
-                <button
-                  key={color.name}
-                  onClick={() => toggleColor(color.name)}
-                  title={color.name}
-                  className={`w-8 h-8 rounded-full border border-outline-variant/20 transition-all ${selectedColors.includes(color.name)
-                    ? 'ring-2 ring-primary ring-offset-2'
-                    : 'hover:ring-2 hover:ring-primary/20'
-                    }`}
-                  style={{ backgroundColor: color.hex }}
-                ></button>
-              ))}
-            </div>
-          </section>
-
-          {/* Price Range */}
-          <section>
-            <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface mb-6">Price Range: Up to ${priceRange}</h3>
-            <input
-              className="w-full accent-primary bg-surface-container-high h-1 rounded-full appearance-none mb-4 cursor-pointer"
-              max="1000"
-              min="0"
-              step="10"
-              type="range"
-              value={priceRange}
-              onChange={(e) => setPriceRange(Number(e.target.value))}
-            />
-            <div className="flex justify-between text-xs font-bold text-on-surface-variant">
-              <span>$0</span>
-              <span>$1000+</span>
-            </div>
-          </section>
-
-          {/* Occasion */}
-          <section>
-            <h3 className="font-headline text-sm font-bold uppercase tracking-widest text-on-surface mb-6">Occasion</h3>
-            <div className="space-y-3">
-              {['Bridal Couture', 'Luxury Pret', 'Wedding Guest', 'Festive Wear'].map((occasion) => (
-                <label key={occasion} className="flex items-center group cursor-pointer">
-                  <input
-                    checked={selectedOccasions.includes(occasion)}
-                    onChange={() => toggleOccasion(occasion)}
-                    className="w-5 h-5 rounded border-none bg-surface-container-low text-primary focus:ring-primary/20"
-                    type="checkbox"
-                  />
-                  <span className="ml-3 text-sm font-medium text-on-surface-variant group-hover:text-on-surface transition-colors">{occasion}</span>
-                </label>
-              ))}
-            </div>
-          </section>
-        </aside>
-
-        {/* Product Grid */}
-        <div className="flex-1">
-          {/* Sorting & Stats */}
-          <div className="flex justify-between items-center mb-10 pb-6 border-b border-outline-variant/10">
-            <span className="text-sm font-semibold text-on-surface-variant">
-              {loading ? 'Curating collection...' : `Showing ${filteredProducts.length} editorial pieces`}
-            </span>
-            <button className="flex items-center text-sm font-bold text-primary group">
-              Sort by: Newest
-              <span className="material-symbols-outlined ml-1 text-sm group-hover:translate-y-0.5 transition-transform">expand_more</span>
-            </button>
+            </select>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 gap-x-8">
-            {filteredProducts.map((product) => (
-              <Link key={product.id} className="group relative" to={`/product/${product.id}`}>
-                <div className="relative aspect-[3/4] overflow-hidden bg-surface-container-low rounded-2xl">
-                  <img
-                    className="w-full h-full object-cover transition-all duration-700 scale-100 group-hover:scale-105"
-                    src={product.image_url}
-                    alt={product.name}
-                  />
-                  {product.is_sale && (
-                    <span className="absolute top-4 left-4 bg-secondary text-on-secondary text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full z-10">
-                      Sale -{Math.round((1 - product.sale_price! / product.price) * 100)}%
-                    </span>
-                  )}
+          <div className="relative">
+            <select
+              value={priceRange}
+              onChange={(e) => setPriceRange(e.target.value)}
+              className="filter-select min-w-[140px]"
+            >
+              <option value="ALL">PRICE RANGE</option>
+              <option value="0-100">AED 0 - AED 100</option>
+              <option value="100-200">AED 100 - AED 200</option>
+              <option value="200-500">AED 200 - AED 500</option>
+              <option value="500-10000">AED 500+</option>
+            </select>
+          </div>
+
+          <div className="relative">
+            <select
+              value={selectedSize}
+              onChange={(e) => setSelectedSize(e.target.value)}
+              className="filter-select min-w-[120px]"
+            >
+              <option value="ALL">SIZE</option>
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+            </select>
+          </div>
+
+          <div className="relative">
+            <select
+              value={selectedColor}
+              onChange={(e) => setSelectedColor(e.target.value)}
+              className="filter-select min-w-[120px]"
+            >
+              <option value="ALL">COLOR</option>
+              <option value="Pink">PINK</option>
+              <option value="Green">GREEN</option>
+              <option value="Yellow">YELLOW</option>
+              <option value="White">WHITE</option>
+              <option value="Blue">BLUE</option>
+            </select>
+          </div>
+
+          <div className="h-6 w-px bg-outline mx-2 hidden lg:block"></div>
+
+          <div className="flex items-center space-x-3">
+            <span className="text-[12px] text-on-surface-variant font-medium">Sort:</span>
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className="border-none bg-transparent text-[12px] font-bold focus:ring-0 p-0 cursor-pointer uppercase tracking-widest"
+            >
+              <option>Newest</option>
+              <option>Price: Low to High</option>
+              <option>Price: High to Low</option>
+              <option>Popularity</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Product Grid */}
+      {filteredProducts.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
+          {filteredProducts.map((product) => (
+            <div key={product.id} className="group cursor-pointer">
+              <Link to={`/product/${product.id}`} className="block relative aspect-[3/4] bg-[#F8F8F8] overflow-hidden mb-4">
+                <img
+                  alt={product.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  src={product.image_url}
+                />
+
+                {/* Sale / New Badges */}
+                {product.is_sale && (
+                  <span className="absolute top-4 left-4 bg-error text-white text-[10px] px-2 py-1 font-bold">SALE</span>
+                )}
+                {new Date().getTime() - new Date(product.created_at || '').getTime() < 7 * 24 * 60 * 60 * 1000 && !product.is_sale && (
+                  <span className="absolute top-4 left-4 bg-black text-white text-[10px] px-2 py-1 font-bold tracking-widest">NEW</span>
+                )}
+
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.preventDefault();
+                    const currentlyFaved = isFavorite(product.id);
+                    toggleFavorite(product);
+                    if (!currentlyFaved) toast.success("Saved to favorites!");
+                    else toast.success("Removed from favorites");
+                  }}
+                  className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center hover:bg-white transition-all shadow-sm active:scale-90 z-10"
+                >
+                  <span
+                    className="material-symbols-outlined !text-[20px]"
+                    style={{ fontVariationSettings: isFavorite(product.id) ? "'FILL' 1" : "'FILL' 0" }}
+                  >
+                    favorite
+                  </span>
+                </button>
+
+                {/* Quick Add Overlay */}
+                <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                   <button
                     onClick={(e) => {
                       e.preventDefault();
-                      if (!isLoggedIn) navigate('/login');
-                      else {
-                        const currentlyFaved = isFavorite(product.id);
-                        toggleFavorite(product);
-                        if (!currentlyFaved) toast.success("Saved to favorites!");
-                        else toast.success("Removed from favorites");
-                      }
+                      e.stopPropagation();
+                      addItem(product);
+                      toast.success(`'${product.name}' added to bag`);
                     }}
-                    className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur-md rounded-full flex items-center justify-center text-primary shadow-sm hover:scale-110 active:scale-95 transition-all z-10"
+                    className="w-full py-3 bg-black text-white text-[10px] font-bold uppercase tracking-widest hover:bg-primary transition-colors duration-300 shadow-xl"
                   >
-                    <span className="material-symbols-outlined" style={{ fontVariationSettings: isFavorite(product.id) ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
+                    Quick Add to Bag
                   </button>
-                  <div className="absolute bottom-4 left-4 right-4 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (!isLoggedIn) navigate('/login');
-                        else {
-                          addItem(product);
-                          toast.success("Added to your collection!");
-                        }
-                      }}
-                      className="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-full text-sm flex items-center justify-center gap-2 shadow-xl"
-                    >
-                      <span className="material-symbols-outlined text-sm">shopping_bag</span>
-                      Add to Collection
-                    </button>
-                  </div>
-                </div>
-                <div className="mt-6 space-y-1">
-                  <div className="flex justify-between items-start">
-                    <h2 className="font-headline text-lg font-bold text-on-surface tracking-tight">{product.name}</h2>
-                    <div className="flex flex-col items-end">
-                      <span className={`text-lg font-bold ${product.is_sale ? 'text-secondary' : 'text-primary'}`}>
-                        ${(product.is_sale ? product.sale_price : product.price)?.toLocaleString()}
-                      </span>
-                      {product.is_sale && (
-                        <span className="text-xs font-medium text-on-surface-variant line-through">
-                          ${product.price.toLocaleString()}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-sm font-medium text-on-surface-variant">{product.description}</p>
                 </div>
               </Link>
-            ))}
-          </div>
 
-          {/* Pagination */}
-          {!loading && filteredProducts.length > 0 && (
-            <div className="mt-24 flex justify-center items-center gap-4">
-              <button className="w-12 h-12 rounded-full border border-outline-variant/30 flex items-center justify-center text-on-surface-variant hover:border-primary hover:text-primary transition-colors">
-                <span className="material-symbols-outlined">chevron_left</span>
-              </button>
-              <button className="w-12 h-12 rounded-full bg-primary text-on-primary font-bold">1</button>
-              <button className="w-12 h-12 rounded-full text-on-surface-variant font-bold hover:bg-surface-container-low transition-colors">2</button>
-              <button className="w-12 h-12 rounded-full text-on-surface-variant font-bold hover:bg-surface-container-low transition-colors">3</button>
-              <button className="w-12 h-12 rounded-full border border-outline-variant/30 flex items-center justify-center text-on-surface-variant hover:border-primary hover:text-primary transition-colors">
-                <span className="material-symbols-outlined">chevron_right</span>
-              </button>
+              <div className="space-y-1.5 text-center">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
+                  {product.category}
+                </p>
+                <h3 className="text-[14px] text-black font-medium leading-snug group-hover:underline italic font-serif">
+                  {product.name}
+                </h3>
+                <div className="flex items-center justify-center space-x-3">
+                  {product.is_sale ? (
+                    <>
+                      <span className="text-[14px] font-bold text-error">AED {product.sale_price}</span>
+                      <span className="text-[12px] text-on-surface-variant line-through font-light">AED {product.price}</span>
+                    </>
+                  ) : (
+                    <span className="text-[14px] font-bold">AED {product.price}</span>
+                  )}
+                </div>
+              </div>
             </div>
-          )}
-          {!loading && filteredProducts.length === 0 && (
-            <div className="mt-24 text-center">
-              <span className="material-symbols-outlined text-6xl text-outline-variant mb-4">inventory_2</span>
-              <h3 className="font-headline text-2xl font-bold text-on-surface">No pieces found</h3>
-              <p className="mt-2 text-on-surface-variant">Try adjusting your filters or exploring another collection.</p>
-            </div>
-          )}
+          ))}
         </div>
-      </div>
+      ) : (
+        <div className="py-32 text-center">
+          <span className="material-symbols-outlined text-6xl text-on-surface-variant mb-4">search_off</span>
+          <p className="text-on-surface-variant text-sm font-medium">No results found for your selection.</p>
+          <button
+            onClick={() => {
+              setSelectedCategory('ALL');
+              setPriceRange('ALL');
+              setSelectedSize('ALL');
+              setSelectedColor('ALL');
+            }}
+            className="mt-6 text-black border-b border-black text-xs font-bold pb-1 uppercase tracking-widest"
+          >
+            Clear All Filters
+          </button>
+        </div>
+      )}
     </main>
   );
 };
