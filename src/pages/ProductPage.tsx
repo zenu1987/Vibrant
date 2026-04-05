@@ -11,7 +11,7 @@ import ProductCard from '../components/ProductCard';
 const ProductPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { isLoggedIn } = useAppContext();
+  const { isLoggedIn, t } = useAppContext();
   const addItem = useCartStore(state => state.addItem);
   const { toggleFavorite, isFavorite } = useFavoritesStore();
 
@@ -21,6 +21,45 @@ const ProductPage: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [activeAccordion, setActiveAccordion] = useState<string | null>('desc');
+  const [deliveryDate, setDeliveryDate] = useState<string>('');
+  const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number }>({ hours: 0, minutes: 0 });
+
+  useEffect(() => {
+    // Calculate delivery date (Today + 2 days)
+    const date = new Date();
+    date.setDate(date.getDate() + 2);
+    const day = date.getDate();
+    const month = date.toLocaleString('en-US', { month: 'long' });
+    const weekday = date.toLocaleString('en-US', { weekday: 'long' });
+
+    const getOrdinal = (d: number) => {
+      if (d > 3 && d < 21) return 'th';
+      switch (d % 10) {
+        case 1: return "st";
+        case 2: return "nd";
+        case 3: return "rd";
+        default: return "th";
+      }
+    };
+
+    setDeliveryDate(`${weekday}, ${day}${getOrdinal(day)} ${month}`);
+
+    // Initial timer calculation
+    const updateTimer = () => {
+      const now = new Date();
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      const diff = midnight.getTime() - now.getTime();
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      setTimeLeft({ hours, minutes });
+    };
+
+    updateTimer();
+    const timer = setInterval(updateTimer, 60000); // Update every minute
+
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -149,33 +188,23 @@ const ProductPage: React.FC = () => {
             ) : (
               <span className="text-[32px] font-black tracking-tight text-black">AED {product.price}</span>
             )}
-            <span className="text-[11px] text-neutral-500 uppercase tracking-widest">Inclusive of VAT</span>
-          </div>
-
-          <div className="flex items-center gap-2 mb-6 text-[12px] font-medium text-neutral-600">
-            <span className="w-5 h-5 bg-black text-white rounded-full flex items-center justify-center text-[9px] font-bold">V</span>
-            <span>Earn 45 Membership Points</span>
+            <span className="text-[11px] text-neutral-500 uppercase tracking-widest">{t('Inclusive of VAT', 'شامل ضريبة القيمة المضافة')}</span>
           </div>
 
           <div className="flex flex-col gap-2 mb-8 text-[12px] text-neutral-800 border-y border-neutral-100 py-4">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">local_shipping</span>
-              <span className="font-bold">Free Shipping on orders over AED 150</span>
+              <span className="font-bold">{t('Free Shipping on orders over AED 150', 'شحن مجاني للطلبات الأكثر من 150 درهم')}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">cached</span>
-              <span className="font-bold underline cursor-pointer">Easy 30-day Returns</span>
+              <span className="font-bold underline cursor-pointer">{t('Easy 30-day Returns', 'إرجاع سهل خلال 30 يوم')}</span>
             </div>
           </div>
 
-          <InstallmentWidget
-            total={product.sale_price || product.price}
-            className="mb-8"
-          />
-
           <div className="mb-8">
             <p className="text-[12px] text-neutral-500 uppercase tracking-widest mb-3">
-              Color: <span className="text-black font-bold uppercase">{selectedColor || (product.color && product.color.length > 0 ? product.color[0] : 'Original')}</span>
+              {t('Color:', 'اللون:')} <span className="text-black font-bold uppercase">{selectedColor || (product.color && product.color.length > 0 ? product.color[0] : 'Original')}</span>
             </p>
             <div className="flex gap-3">
               {product.color && Array.isArray(product.color) && product.color.length > 0 ? product.color.map(c => (
@@ -198,8 +227,8 @@ const ProductPage: React.FC = () => {
           {/* Size Selection */}
           <div className="mb-8">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[12px] text-neutral-500 uppercase tracking-widest font-bold">Size: {selectedSize}</span>
-              <button className="text-[11px] font-bold border-b border-black pb-0.5 tracking-widest">SIZE GUIDE</button>
+              <span className="text-[12px] text-neutral-500 uppercase tracking-widest font-bold">{t('Size:', 'المقاس:')} {selectedSize}</span>
+              <button className="text-[11px] font-bold border-b border-black pb-0.5 tracking-widest">{t('SIZE GUIDE', 'دليل المقاسات')}</button>
             </div>
             <div className="grid grid-cols-5 gap-2">
               {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(size => {
@@ -227,11 +256,11 @@ const ProductPage: React.FC = () => {
                 size: [selectedSize || product.size[0]],
                 color: [selectedColor || product.color[0]]
               });
-              toast.success("Added to your basket!");
+              toast.success(t("Added to your basket!", "تمت الإضافة إلى حقيبتك!"));
             }}
             className="w-full bg-black text-white py-[20px] text-[12px] font-black tracking-[0.2em] uppercase hover:bg-neutral-800 transition-all duration-300 mb-8 active:scale-[0.98]"
           >
-            Add to Basket
+            {t("Add to Basket", "أضف إلى الحقيبة")}
           </button>
 
           {/* Delivery Estimation */}
@@ -239,14 +268,14 @@ const ProductPage: React.FC = () => {
             <div className="flex items-start gap-4 mb-4">
               <span className="material-symbols-outlined !text-[28px] text-black">local_shipping</span>
               <div>
-                <div className="text-[14px] font-black text-black leading-tight">Fast Delivery arriving by</div>
-                <div className="text-[13px] text-primary font-bold mt-0.5">Wednesday, 2nd April</div>
-                <div className="text-[11px] text-neutral-500 mt-1 uppercase tracking-widest">Order within 14h 22m</div>
+                <div className="text-[14px] font-black text-black leading-tight">{t('Fast Delivery arriving by', 'توصيل سريع، يصل بحلول')}</div>
+                <div className="text-[13px] text-primary font-bold mt-0.5">{deliveryDate}</div>
+                <div className="text-[11px] text-neutral-500 mt-1 uppercase tracking-widest">{t('Order within', 'اطلب خلال')} {timeLeft.hours}h {timeLeft.minutes}m</div>
               </div>
             </div>
-            <button className="w-full py-2 border border-neutral-100 rounded text-[11px] font-bold uppercase tracking-widest hover:bg-neutral-50">
+            {/* <button className="w-full py-2 border border-neutral-100 rounded text-[11px] font-bold uppercase tracking-widest hover:bg-neutral-50">
               Check availability in store
-            </button>
+            </button> */}
           </div>
 
           <ProductAccordions product={product} activeAccordion={activeAccordion} setActiveAccordion={setActiveAccordion} />
@@ -258,8 +287,8 @@ const ProductPage: React.FC = () => {
         <section className="bg-[#F9F9F9] py-24 border-t border-neutral-100">
           <div className="max-w-[1440px] mx-auto px-6">
             <div className="flex flex-col items-center text-center mb-16">
-              <h2 className="text-[32px] font-black font-headline tracking-tighter uppercase mb-2">Complete The Look</h2>
-              <p className="text-[13px] text-neutral-500 uppercase tracking-widest italic font-serif">You might also appreciate these silhouettes from {product.category}</p>
+              <h2 className="text-[32px] font-black font-headline tracking-tighter uppercase mb-2">{t('Complete The Look', 'أكمل الإطلالة')}</h2>
+              <p className="text-[13px] text-neutral-500 uppercase tracking-widest italic font-serif">{t('You might also appreciate these silhouettes from', 'قد تنال إعجابك هذه التصاميم من')} {product.category}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -280,55 +309,58 @@ interface AccordionProps {
   setActiveAccordion: (id: string | null) => void;
 }
 
-const ProductAccordions: React.FC<AccordionProps> = ({ product, activeAccordion, setActiveAccordion }) => (
-  <div className="border-t border-neutral-100 divide-y divide-neutral-100">
-    <div className="py-5 bg-white">
-      <button
-        onClick={() => setActiveAccordion(activeAccordion === 'desc' ? null : 'desc')}
-        className="w-full flex justify-between items-center outline-none group"
-      >
-        <span className="text-[13px] font-bold uppercase tracking-widest">Description & Care</span>
-        <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'desc' ? 'rotate-180' : ''}`}>expand_more</span>
-      </button>
-      {activeAccordion === 'desc' && (
-        <div className="mt-4 text-[13px] text-neutral-600 leading-relaxed font-body">
-          <p className="mb-4">{product.description}</p>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>Premium lightweight fabric blend</li>
-            <li>Artisanal hand-finished detailing</li>
-            <li>Occasion: {product.occasion}</li>
-            <li>Designed for a relaxed yet refined fit</li>
-          </ul>
-        </div>
-      )}
-    </div>
+const ProductAccordions: React.FC<AccordionProps> = ({ product, activeAccordion, setActiveAccordion }) => {
+  const { t } = useAppContext();
+  return (
+    <div className="border-t border-neutral-100 divide-y divide-neutral-100">
+      <div className="py-5 bg-white">
+        <button
+          onClick={() => setActiveAccordion(activeAccordion === 'desc' ? null : 'desc')}
+          className="w-full flex justify-between items-center outline-none group"
+        >
+          <span className="text-[13px] font-bold uppercase tracking-widest">{t('Description & Care', 'الوصف والعناية')}</span>
+          <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'desc' ? 'rotate-180' : ''}`}>expand_more</span>
+        </button>
+        {activeAccordion === 'desc' && (
+          <div className="mt-4 text-[13px] text-neutral-600 leading-relaxed font-body">
+            <p className="mb-4">{product.description}</p>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>{t('Premium lightweight fabric blend', 'مزيج قماش فاخر وخفيف الوزن')}</li>
+              <li>{t('Artisanal hand-finished detailing', 'تفاصيل حرفية مشطبة يدوياً')}</li>
+              <li>{t('Occasion:', 'المناسبة:')} {product.occasion}</li>
+              <li>{t('Designed for a relaxed yet refined fit', 'مصمم لملاءمة مريحة وأنيقة في نفس الوقت')}</li>
+            </ul>
+          </div>
+        )}
+      </div>
 
-    <div className="py-5 bg-white">
-      <button
-        onClick={() => setActiveAccordion(activeAccordion === 'spec' ? null : 'spec')}
-        className="w-full flex justify-between items-center outline-none"
-      >
-        <span className="text-[13px] font-bold uppercase tracking-widest">Fabric & Logistics</span>
-        <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'spec' ? 'rotate-180' : ''}`}>expand_more</span>
-      </button>
-      {activeAccordion === 'spec' && (
-        <div className="mt-4 text-[13px] text-neutral-600 space-y-3 font-body">
-          <div className="flex justify-between py-1 border-b border-neutral-50">
-            <span className="font-bold">Material</span>
-            <span>100% Organza Silk</span>
+      <div className="py-5 bg-white">
+        <button
+          onClick={() => setActiveAccordion(activeAccordion === 'spec' ? null : 'spec')}
+          className="w-full flex justify-between items-center outline-none"
+        >
+          <span className="text-[13px] font-bold uppercase tracking-widest">{t('Fabric & Logistics', 'القماش والخدمات اللوجستية')}</span>
+          <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'spec' ? 'rotate-180' : ''}`}>expand_more</span>
+        </button>
+        {activeAccordion === 'spec' && (
+          <div className="mt-4 text-[13px] text-neutral-600 space-y-3 font-body">
+            <div className="flex justify-between py-1 border-b border-neutral-50">
+              <span className="font-bold">{t('Material', 'المادة')}</span>
+              <span>{t('100% Organza Silk', '100% حرير أورجانزا')}</span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-neutral-50">
+              <span className="font-bold">{t('Shipping Weight', 'وزن الشحن')}</span>
+              <span>0.85 kg</span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-neutral-50">
+              <span className="font-bold">{t('Product ID', 'معرف المنتج')}</span>
+              <span className="uppercase">{product.id.split('-')[0]}</span>
+            </div>
           </div>
-          <div className="flex justify-between py-1 border-b border-neutral-50">
-            <span className="font-bold">Shipping Weight</span>
-            <span>0.85 kg</span>
-          </div>
-          <div className="flex justify-between py-1 border-b border-neutral-50">
-            <span className="font-bold">Product ID</span>
-            <span className="uppercase">{product.id.split('-')[0]}</span>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default ProductPage;

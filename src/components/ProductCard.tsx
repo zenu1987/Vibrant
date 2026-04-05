@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '../lib/insforge';
 import { useFavoritesStore } from '../store/useFavoritesStore';
+import { useAppContext } from '../lib/AppContext';
 import toast from 'react-hot-toast';
 
 interface ProductCardProps {
@@ -11,14 +12,15 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) => {
     const { toggleFavorite, isFavorite } = useFavoritesStore();
+    const { t } = useAppContext();
     const favored = isFavorite(product.id);
 
     const handleFavorite = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
         toggleFavorite(product);
-        if (!favored) toast.success("Added to favorites!");
-        else toast.success("Removed from favorites");
+        if (!favored) toast.success(t("Added to favorites!", "تمت الإضافة إلى المفضلة!"));
+        else toast.success(t("Removed from favorites", "تمت الإزالة من المفضلة"));
     };
 
     return (
@@ -28,7 +30,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) 
         >
             <div className="aspect-[3/4] overflow-hidden mb-4 bg-[#F8F8F8] relative">
                 {product.is_sale && (
-                    <span className="absolute top-4 left-4 bg-error text-white text-[10px] px-2 py-1 font-bold z-10">SALE</span>
+                    <span className="absolute top-4 left-4 bg-error text-white text-[10px] px-2 py-1 font-bold z-10">{t('SALE', 'تخفيض')}</span>
                 )}
                 <img
                     alt={product.name}
@@ -53,11 +55,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) 
                 <div className="flex items-center justify-center gap-2">
                     {product.is_sale ? (
                         <>
-                            <span className="text-[12px] font-black text-error">AED {product.sale_price}</span>
-                            <span className="text-[10px] text-neutral-400 line-through">AED {product.price}</span>
+                            <span className="text-[12px] font-black text-error">{t('AED', 'درهم')} {product.sale_price}</span>
+                            <span className="text-[10px] text-neutral-400 line-through">{t('AED', 'درهم')} {product.price}</span>
                         </>
                     ) : (
-                        <p className="text-[12px] font-black">AED {product.price}</p>
+                        <p className="text-[12px] font-black">{t('AED', 'درهم')} {product.price}</p>
                     )}
                 </div>
             </div>

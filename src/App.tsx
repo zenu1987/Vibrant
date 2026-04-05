@@ -22,7 +22,36 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="bg-surface font-body text-on-surface">
-      <Toaster position="top-right" />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: '#FFFFFF',
+            color: '#000000',
+            borderRadius: '12px',
+            border: '1px solid #000000',
+            fontSize: '11px',
+            fontWeight: '700',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            padding: '16px 24px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+          },
+          success: {
+            iconTheme: {
+              primary: 'transparent',
+              secondary: '#000000',
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: 'transparent',
+              secondary: '#000000',
+            },
+          },
+        }}
+      />
       {!hideGlobalLayout && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />

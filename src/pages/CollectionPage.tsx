@@ -11,7 +11,7 @@ const CollectionPage: React.FC = () => {
   const { category } = useParams<{ category?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { isLoggedIn } = useAppContext();
+  const { isLoggedIn, t } = useAppContext();
   const addItem = useCartStore(state => state.addItem);
   const { toggleFavorite, isFavorite } = useFavoritesStore();
 
@@ -116,10 +116,10 @@ const CollectionPage: React.FC = () => {
     <main className="max-w-[1600px] mx-auto px-8 pt-24 pb-20">
       {/* Breadcrumbs */}
       <div className="flex items-center space-x-2 text-[11px] text-on-surface-variant mb-6">
-        <Link className="hover:underline" to="/">Home</Link>
+        <Link className="hover:underline" to="/">{t('Home', 'الرئيسية')}</Link>
         <span className="text-[10px]">▶</span>
         <span className="text-on-surface uppercase tracking-wider">
-          {selectedCategory === 'ALL' ? 'All Collections' : selectedCategory.replace(/-/g, ' ')}
+          {selectedCategory === 'ALL' ? t('All Collections', 'كل المجموعات') : selectedCategory.replace(/-/g, ' ')}
         </span>
       </div>
 
@@ -127,10 +127,10 @@ const CollectionPage: React.FC = () => {
       <div className="mb-12">
         <div className="flex flex-col items-center text-center mb-10">
           <h1 className="text-[32px] md:text-[40px] font-bold text-on-surface tracking-tight mb-2 capitalize">
-            {selectedCategory === 'ALL' ? 'Our Collections' : selectedCategory.replace(/-/g, ' ')}
+            {selectedCategory === 'ALL' ? t('Our Collections', 'مجموعاتنا') : selectedCategory.replace(/-/g, ' ')}
           </h1>
           <p className="text-[13px] text-on-surface-variant italic">
-            {filteredProducts.length} Products found in this selection
+            {filteredProducts.length} {t('Products found in this selection', 'منتجات تم العثور عليها في هذه المجموعة')}
           </p>
         </div>
 
@@ -142,7 +142,7 @@ const CollectionPage: React.FC = () => {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="filter-select min-w-[160px]"
             >
-              <option value="ALL">ALL CATEGORIES</option>
+              <option value="ALL">{t('ALL CATEGORIES', 'جميع الفئات')}</option>
               {uniqueCategories.map(cat => (
                 <option key={cat} value={cat.toLowerCase().replace(/\s+/g, '-')}>{cat.toUpperCase()}</option>
               ))}
@@ -155,11 +155,11 @@ const CollectionPage: React.FC = () => {
               onChange={(e) => setPriceRange(e.target.value)}
               className="filter-select min-w-[140px]"
             >
-              <option value="ALL">PRICE RANGE</option>
-              <option value="0-100">AED 0 - AED 100</option>
-              <option value="100-200">AED 100 - AED 200</option>
-              <option value="200-500">AED 200 - AED 500</option>
-              <option value="500-10000">AED 500+</option>
+              <option value="ALL">{t('PRICE RANGE', 'نطاق السعر')}</option>
+              <option value="0-100">{t('AED 0 - AED 100', 'درهم 0 - درهم 100')}</option>
+              <option value="100-200">{t('AED 100 - AED 200', 'درهم 100 - درهم 200')}</option>
+              <option value="200-500">{t('AED 200 - AED 500', 'درهم 200 - درهم 500')}</option>
+              <option value="500-10000">{t('AED 500+', 'درهم 500+')}</option>
             </select>
           </div>
 
@@ -169,7 +169,7 @@ const CollectionPage: React.FC = () => {
               onChange={(e) => setSelectedSize(e.target.value)}
               className="filter-select min-w-[120px]"
             >
-              <option value="ALL">SIZE</option>
+              <option value="ALL">{t('SIZE', 'المقاس')}</option>
               <option value="XS">XS</option>
               <option value="S">S</option>
               <option value="M">M</option>
@@ -184,28 +184,28 @@ const CollectionPage: React.FC = () => {
               onChange={(e) => setSelectedColor(e.target.value)}
               className="filter-select min-w-[120px]"
             >
-              <option value="ALL">COLOR</option>
-              <option value="Pink">PINK</option>
-              <option value="Green">GREEN</option>
-              <option value="Yellow">YELLOW</option>
-              <option value="White">WHITE</option>
-              <option value="Blue">BLUE</option>
+              <option value="ALL">{t('COLOR', 'اللون')}</option>
+              <option value="Pink">{t('PINK', 'وردي')}</option>
+              <option value="Green">{t('GREEN', 'أخضر')}</option>
+              <option value="Yellow">{t('YELLOW', 'أصفر')}</option>
+              <option value="White">{t('WHITE', 'أبيض')}</option>
+              <option value="Blue">{t('BLUE', 'أزرق')}</option>
             </select>
           </div>
 
           <div className="h-6 w-px bg-outline mx-2 hidden lg:block"></div>
 
           <div className="flex items-center space-x-3">
-            <span className="text-[12px] text-on-surface-variant font-medium">Sort:</span>
+            <span className="text-[12px] text-on-surface-variant font-medium">{t('Sort:', 'فرز:')}</span>
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
               className="border-none bg-transparent text-[12px] font-bold focus:ring-0 p-0 cursor-pointer uppercase tracking-widest"
             >
-              <option>Newest</option>
-              <option>Price: Low to High</option>
-              <option>Price: High to Low</option>
-              <option>Popularity</option>
+              <option value="Newest">{t('Newest', 'الأحدث')}</option>
+              <option value="Price: Low to High">{t('Price: Low to High', 'السعر: من الأقل إلى الأعلى')}</option>
+              <option value="Price: High to Low">{t('Price: High to Low', 'السعر: من الأعلى إلى الأقل')}</option>
+              <option value="Popularity">{t('Popularity', 'الأكثر شيوعاً')}</option>
             </select>
           </div>
         </div>
@@ -221,7 +221,7 @@ const CollectionPage: React.FC = () => {
       ) : (
         <div className="py-32 text-center">
           <span className="material-symbols-outlined text-6xl text-on-surface-variant mb-4">search_off</span>
-          <p className="text-on-surface-variant text-sm font-medium">No results found for your selection.</p>
+          <p className="text-on-surface-variant text-sm font-medium">{t('No results found for your selection.', 'لم يتم العثور على نتائج لاختيارك.')}</p>
           <button
             onClick={() => {
               setSelectedCategory('ALL');
@@ -231,7 +231,7 @@ const CollectionPage: React.FC = () => {
             }}
             className="mt-6 text-black border-b border-black text-xs font-bold pb-1 uppercase tracking-widest"
           >
-            Clear All Filters
+            {t('Clear All Filters', 'مسح جميع الفلاتر')}
           </button>
         </div>
       )}

@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAppContext } from '../lib/AppContext';
 
 const MobileBottomNav: React.FC = () => {
     const location = useLocation();
+    const { t } = useAppContext();
 
     const navItems = [
-        { path: '/', label: 'Shop', icon: 'storefront' },
-        { path: '/collection', label: 'Menu', icon: 'grid_view' },
-        { path: '/favorites', label: 'Saved', icon: 'favorite' },
-        { path: '/cart', label: 'Bag', icon: 'shopping_cart' },
+        { path: '/', label: t('Shop', 'تسوق'), icon: 'storefront' },
+        { path: '/collection', label: t('Menu', 'القائمة'), icon: 'grid_view' },
+        { path: '/favorites', label: t('Saved', 'المحفوظة'), icon: 'favorite' },
+        { path: '/cart', label: t('Bag', 'الحقيبة'), icon: 'shopping_cart' },
     ];
 
     return (

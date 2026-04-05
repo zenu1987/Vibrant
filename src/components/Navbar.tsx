@@ -3,6 +3,8 @@ import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
 
 export default function Navbar() {
+  const { isLoggedIn, language, toggleLanguage, t } = useAppContext();
+
   type NavLinkType = {
     id: number;
     links: string;
@@ -17,13 +19,12 @@ export default function Navbar() {
   ];
 
   const sublinks: NavLinkType[] = [
-    { id: 1, links: "All Collection", slug: "" },
-    { id: 2, links: "Modern Pret", slug: "modern-pret" },
-    { id: 3, links: "Eid Luxe", slug: "eid-luxe" },
-    { id: 4, links: "Floral Collection", slug: "floral-collection" }
+    { id: 1, links: t("All Collection", "كل المجموعات"), slug: "" },
+    { id: 2, links: t("Modern Pret", "ملابس جاهزة عصرية"), slug: "modern-pret" },
+    { id: 3, links: t("Eid Luxe", "عيد لوكس"), slug: "eid-luxe" },
+    { id: 4, links: t("Floral Collection", "مجموعة الزهور"), slug: "floral-collection" }
   ];
 
-  const { isLoggedIn } = useAppContext();
   const cartItems = useCartStore(state => state.items.reduce((total, item) => total + item.quantity, 0));
   const navigate = useNavigate();
 
@@ -69,7 +70,15 @@ export default function Navbar() {
                 </span>
               )}
             </div>
-            <button className="material-symbols-outlined hover:text-zinc-600 transition-colors hidden sm:block">language</button>
+            <button
+              onClick={toggleLanguage}
+              className="group flex items-center gap-1.5 hover:text-secondary transition-colors"
+            >
+              <span className="material-symbols-outlined text-[20px]">language</span>
+              <span className="text-[10px] font-black uppercase tracking-widest hidden sm:block">
+                {language === 'en' ? 'العربية' : 'English'}
+              </span>
+            </button>
           </div>
         </div>
 

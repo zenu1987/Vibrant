@@ -6,7 +6,7 @@ import { useCartStore } from '../store/useCartStore';
 import toast from 'react-hot-toast';
 
 const Favorites: React.FC = () => {
-    const { isLoggedIn } = useAppContext();
+    const { isLoggedIn, t } = useAppContext();
     const navigate = useNavigate();
     const { items, removeFavorite } = useFavoritesStore();
     const addItem = useCartStore(state => state.addItem);
@@ -22,30 +22,30 @@ const Favorites: React.FC = () => {
     const handleMoveToCart = (item: any) => {
         addItem({ ...item, size: [item.size?.[0] || 'Default'] });
         removeFavorite(item.id);
-        toast.success("Moved to Cart!");
+        toast.success(t("Moved to Cart!", "تم النقل إلى العربة!"));
     };
 
     return (
         <main className="pt-32 pb-24 px-6 max-w-7xl mx-auto min-h-screen font-body">
             <header className="mb-12">
                 <span className="text-sm font-semibold tracking-widest text-primary uppercase mb-4 block">
-                    Curated For You
+                    {t('Curated For You', 'مختار لك')}
                 </span>
                 <h1 className="font-headline text-5xl md:text-6xl font-extrabold tracking-tight mb-4 text-on-surface">
-                    Your Saved Pieces
+                    {t('Your Saved Pieces', 'قطعك المحفوظة')}
                 </h1>
                 <p className="text-on-surface-variant max-w-2xl text-lg leading-relaxed">
-                    A personalized lookbook of your favorite majestic silhouettes and artisanal designs.
+                    {t('A personalized lookbook of your favorite majestic silhouettes and artisanal designs.', 'كتيب إطلالات شخصي لتصاميمك المفضلة وتصاميمنا الحرفية.')}
                 </p>
             </header>
 
             {items.length === 0 ? (
                 <div className="text-center py-20 bg-surface-container-low rounded-3xl">
                     <span className="material-symbols-outlined text-6xl text-on-surface-variant mb-4">favorite</span>
-                    <h2 className="text-2xl font-bold mb-2">Your wishlist is empty</h2>
-                    <p className="text-on-surface-variant mb-8">Save your favorite pieces here to curate your personal style.</p>
+                    <h2 className="text-2xl font-bold mb-2">{t('Your wishlist is empty', 'قائمة أمنياتك فارغة')}</h2>
+                    <p className="text-on-surface-variant mb-8">{t('Save your favorite pieces here to curate your personal style.', 'احفظ قطعك المفضلة هنا لتنسيق أسلوبك الشخصي.')}</p>
                     <Link to="/collection" className="inline-flex items-center px-8 py-3 bg-primary text-on-primary rounded-full font-bold shadow-lg hover:scale-105 transition-transform">
-                        Explore Collection
+                        {t('Explore Collection', 'استكشف المجموعة')}
                     </Link>
                 </div>
             ) : (
@@ -60,7 +60,7 @@ const Favorites: React.FC = () => {
                                 />
                                 {item.is_sale && (
                                     <span className="absolute top-4 left-4 bg-secondary text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full z-10">
-                                        Sale
+                                        {t('Sale', 'تخفيض')}
                                     </span>
                                 )}
                                 <button
@@ -80,11 +80,11 @@ const Favorites: React.FC = () => {
                                     </Link>
                                     <div className="flex items-center gap-3 mt-2">
                                         <p className={`font-bold ${item.is_sale ? 'text-secondary' : 'text-on-surface'}`}>
-                                            ${(item.is_sale ? (item.sale_price || item.price) : item.price).toLocaleString()}
+                                            {t('AED', 'درهم')} {(item.is_sale ? (item.sale_price || item.price) : item.price).toLocaleString()}
                                         </p>
                                         {item.is_sale && (
                                             <p className="text-sm font-medium text-on-surface-variant line-through">
-                                                ${item.price.toLocaleString()}
+                                                {t('AED', 'درهم')} {item.price.toLocaleString()}
                                             </p>
                                         )}
                                     </div>
@@ -94,7 +94,7 @@ const Favorites: React.FC = () => {
                                     className="w-full py-4 bg-surface-container-low text-on-surface font-bold rounded-full text-sm flex items-center justify-center gap-2 hover:bg-surface-container-high hover:text-primary transition-all active:scale-[0.98]"
                                 >
                                     <span className="material-symbols-outlined text-sm">shopping_bag</span>
-                                    Move to Cart
+                                    {t('Move to Cart', 'نقل إلى العربة')}
                                 </button>
                             </div>
                         </div>
