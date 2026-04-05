@@ -1,92 +1,91 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
 import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
-import { useFavoritesStore } from '../store/useFavoritesStore';
-import { insforge } from '../lib/insforge';
 
 export default function Navbar() {
+  type NavLinkType = {
+    id: number;
+    links: string;
+    slug: string;
+    active?: boolean;
+    highlight?: boolean;
+  };
+
+  const NavLinks: NavLinkType[] = [
+    // { id: 1, links: "Women", active: true, slug: "women" },
+
+  ];
+
+  const sublinks: NavLinkType[] = [
+    { id: 1, links: "All Collection", slug: "" },
+    { id: 2, links: "Modern Pret", slug: "modern-pret" },
+    { id: 3, links: "Eid Luxe", slug: "eid-luxe" },
+    { id: 4, links: "Floral Collection", slug: "floral-collection" }
+  ];
+
   const { isLoggedIn } = useAppContext();
   const cartItems = useCartStore(state => state.items.reduce((total, item) => total + item.quantity, 0));
-  const favoriteItems = useFavoritesStore(state => state.items.length);
   const navigate = useNavigate();
-  const [categories, setCategories] = useState<string[]>([]);
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      const { data } = await insforge.database.from('products').select('category');
-      if (data) {
-        const uniqueCategories = Array.from(new Set(data.map(p => p.category).filter(Boolean)));
-        setCategories(uniqueCategories);
-      }
-    };
-    fetchCategories();
-  }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-xl">
-      <nav className="flex justify-between items-center w-full px-6 py-4 max-w-screen-2xl mx-auto">
-        <Link className="text-2xl font-extrabold tracking-tighter text-slate-900 outline-none" to="/">Vibrant Editorial</Link>
-        <div className="hidden md:flex items-center gap-8">
-          <Link className="nav-link" to="/collection/new-in">New In</Link>
-          <Link className="nav-link" to="/collection/floral-collection">Dress Collection</Link>
-          <Link className="nav-link" to="/collection/eid-luxe">Eid Luxe</Link>
-          <Link className="nav-link" to="/collection/modern-pret">Pret</Link>
-          <Link className="nav-link" to="/collection/unstitched">Unstitched</Link>
-          <Link className="text-blue-700 border-b-2 border-blue-700 pb-1 font-bold hover:text-blue-600 transition-colors duration-200" to="/collection">All</Link>
-        </div>
-        <div className="flex items-center gap-6">
-          <div className="hidden lg:flex items-center bg-surface-container-low px-4 py-2 rounded-full">
-            <span className="material-symbols-outlined text-on-surface-variant text-xl">search</span>
-            <input
-              className="bg-transparent border-none focus:ring-0 text-sm w-48 font-medium outline-none"
-              placeholder="Search trends..."
-              type="text"
-            />
+    <nav className="w-full bg-white border-b border-outline sticky top-0 z-50">
+      <div className="max-w-[1440px] mx-auto font-sans">
+        {/* Top Strip */}
+        <div className="flex justify-between items-center px-4 md:px-8 py-4">
+          <Link to="/" className="text-3xl font-black tracking-tighter text-black uppercase outline-none">
+            RYVA
+          </Link>
+
+          <div className="hidden md:flex items-center gap-10">
+            {NavLinks.map((link) => (
+              <Link
+                key={link.id}
+                className={`text-sm uppercase ${link.active ? 'font-bold border-b-2 border-black pb-1' : 'font-semibold text-zinc-600 hover:text-black'}`}
+                to={`/collection/${link.slug}`}
+              >
+                {link.links}
+              </Link>
+            ))}
           </div>
-          <div className="flex items-center gap-4">
+
+          <div className="flex items-center gap-4 md:gap-6">
+            <button className="material-symbols-outlined hover:text-zinc-600 transition-colors">search</button>
             <button
-              onClick={() => navigate('/cart')}
-              className="relative hover:text-blue-600 transition-transform active:scale-90"
+              onClick={() => navigate(isLoggedIn ? '/profile' : '/login')}
+              className="material-symbols-outlined hover:text-zinc-600 transition-colors"
             >
-              <span className="material-symbols-outlined">shopping_bag</span>
+              person
+            </button>
+            <div className="relative">
+              <button
+                onClick={() => navigate('/cart')}
+                className="material-symbols-outlined hover:text-zinc-600 transition-colors"
+              >
+                shopping_bag
+              </button>
               {cartItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-secondary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">
                   {cartItems}
                 </span>
               )}
-            </button>
-            {isLoggedIn ? (
-              <>
-                <button
-                  onClick={() => navigate('/profile')}
-                  className="hover:text-blue-600 transition-transform active:scale-90"
-                >
-                  <span className="material-symbols-outlined">person</span>
-                </button>
-                <button
-                  onClick={() => navigate('/favorites')}
-                  className="relative hover:text-blue-600 transition-transform active:scale-90"
-                >
-                  <span className="material-symbols-outlined">favorite</span>
-                  {favoriteItems > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                      {favoriteItems}
-                    </span>
-                  )}
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => navigate('/login')}
-                className="text-sm font-bold bg-primary text-on-primary px-6 py-2.5 rounded-full hover:shadow-lg transition-all active:scale-95"
-              >
-                Sign In
-              </button>
-            )}
+            </div>
+            <button className="material-symbols-outlined hover:text-zinc-600 transition-colors hidden sm:block">language</button>
           </div>
         </div>
-      </nav>
-    </header>
+
+        {/* Sub Nav */}
+        <div className="flex gap-6 px-4 md:px-8 py-2 overflow-x-auto text-[13px] whitespace-nowrap scrollbar-hide">
+          {sublinks.map((link) => (
+            <Link
+              key={link.id}
+              className={link.highlight ? 'text-red-600 font-bold' : 'text-zinc-500 hover:text-black'}
+              to={link.slug ? `/collection/${link.slug}` : '/collection'}
+            >
+              {link.links}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </nav>
   );
 }

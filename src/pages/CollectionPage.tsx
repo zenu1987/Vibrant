@@ -25,6 +25,11 @@ const CollectionPage: React.FC = () => {
   const [selectedColor, setSelectedColor] = useState<string>('ALL');
   const [sortOrder, setSortOrder] = useState<string>('Newest');
 
+  // Sync route category param changes to local filter
+  useEffect(() => {
+    setSelectedCategory(category || 'ALL');
+  }, [category]);
+
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
@@ -52,12 +57,12 @@ const CollectionPage: React.FC = () => {
 
     // Color Filter
     if (selectedColor !== 'ALL') {
-      result = result.filter(p => p.color.some(c => c.toLowerCase() === selectedColor.toLowerCase()));
+      result = result.filter(p => p.color && Array.isArray(p.color) && p.color.some(c => c.toLowerCase() === selectedColor.toLowerCase()));
     }
 
     // Size Filter
     if (selectedSize !== 'ALL') {
-      result = result.filter(p => p.size.includes(selectedSize));
+      result = result.filter(p => p.size && Array.isArray(p.size) && p.size.includes(selectedSize));
     }
 
     // Price Filter

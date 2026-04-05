@@ -108,21 +108,13 @@ const Home: React.FC = () => {
           <div className="max-w-[1440px] mx-auto px-8 grid grid-cols-1 md:grid-cols-4 gap-16">
             <div className="md:col-span-1">
               <div className="text-[14px] font-black tracking-tighter text-blue-700 mb-6 uppercase font-headline">
-                THE VIBRANT EDITORIAL
+                RYVA
               </div>
               <p className="text-[10px] mb-6 leading-relaxed uppercase tracking-widest">
                 Redefining modern fashion with an editorial lens. Quality, culture, and style intertwined.
               </p>
               <div className="flex gap-4">
-                <a className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center hover:bg-primary transition-colors group" href="#">
-                  <span className="material-symbols-outlined text-xs group-hover:text-on-primary">alternate_email</span>
-                </a>
-                <a className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center hover:bg-primary transition-colors group" href="#">
-                  <span className="material-symbols-outlined text-xs group-hover:text-on-primary">public</span>
-                </a>
-                <a className="w-8 h-8 rounded-full border border-slate-100 flex items-center justify-center hover:bg-primary transition-colors group" href="#">
-                  <span className="material-symbols-outlined text-xs group-hover:text-on-primary">share</span>
-                </a>
+                {/* Social media connections removed awaiting URLs */}
               </div>
             </div>
             <div>
@@ -137,10 +129,7 @@ const Home: React.FC = () => {
             <div>
               <h5 className="text-on-surface font-headline font-bold mb-6 text-[10px] uppercase tracking-[0.3em]">Assistance</h5>
               <ul className="space-y-4 text-[10px] uppercase tracking-widest font-medium">
-                <li><a className="hover:text-primary transition-colors" href="#">Shipping Info</a></li>
-                <li><a className="hover:text-primary transition-colors" href="#">Return Policy</a></li>
-                <li><a className="hover:text-primary transition-colors" href="#">Size Guide</a></li>
-                <li><a className="hover:text-primary transition-colors" href="#">FAQs</a></li>
+                {/* Pending active docs */}
               </ul>
             </div>
             <div>
@@ -153,7 +142,7 @@ const Home: React.FC = () => {
             </div>
           </div>
           <div className="max-w-[1440px] mx-auto px-8 mt-20 pt-8 border-t border-slate-50 text-[8px] uppercase tracking-[0.3em] text-center text-slate-400">
-            © 2024 THE VIBRANT EDITORIAL. ALL RIGHTS RESERVED.
+            © 2024 RYVA. ALL RIGHTS RESERVED.
           </div>
         </footer>
       </div>

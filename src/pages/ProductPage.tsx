@@ -181,10 +181,10 @@ const ProductPage: React.FC = () => {
 
           <div className="mb-8">
             <p className="text-[12px] text-neutral-500 uppercase tracking-widest mb-3">
-              Color: <span className="text-black font-bold uppercase">{selectedColor || product.color?.[0] || 'Original'}</span>
+              Color: <span className="text-black font-bold uppercase">{selectedColor || (product.color && product.color.length > 0 ? product.color[0] : 'Original')}</span>
             </p>
             <div className="flex gap-3">
-              {product.color?.map(c => (
+              {product.color && Array.isArray(product.color) && product.color.length > 0 ? product.color.map(c => (
                 <div
                   key={c}
                   onClick={() => setSelectedColor(c)}
@@ -193,11 +193,11 @@ const ProductPage: React.FC = () => {
                 >
                   <div className="w-full h-full rounded-full shadow-inner" style={{ backgroundColor: c.toLowerCase() }}></div>
                 </div>
-              )) || (
-                  <div className="w-10 h-10 rounded-full border-2 border-black p-0.5">
-                    <div className="w-full h-full rounded-full bg-slate-400"></div>
-                  </div>
-                )}
+              )) : (
+                <div className="w-10 h-10 rounded-full border-2 border-black p-0.5">
+                  <div className="w-full h-full rounded-full bg-slate-400"></div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -209,7 +209,7 @@ const ProductPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-5 gap-2">
               {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(size => {
-                const available = product.size?.includes(size);
+                const available = product.size && Array.isArray(product.size) ? product.size.includes(size) : false;
                 return (
                   <button
                     key={size}
