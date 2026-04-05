@@ -1,8 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
 import { useAppContext } from '../lib/AppContext';
 import toast from 'react-hot-toast';
+import OrderSummary from '../components/OrderSummary';
+import InstallmentWidget from '../components/InstallmentWidget';
 
 const Cart: React.FC = () => {
     const { items, updateQuantity, removeItem, getSubtotal, _hasHydrated } = useCartStore();
@@ -27,12 +29,11 @@ const Cart: React.FC = () => {
     };
 
     const subtotal = getSubtotal();
-    const shipping = subtotal > 0 ? 15.00 : 0; // Updated according to design
-    const tax = subtotal * 0.05; // 5% tax matching mockup (3.75 on 75)
-    // shipping mockup doesn't charge shipping on the total explicitly in visual, but we calculate it.
+    const shipping = subtotal > 0 && subtotal < 99 ? 15.00 : 0;
+    const tax = subtotal * 0.05;
     const total = subtotal + shipping + tax;
 
-    const freeShippingThreshold = 99; // Mockup says AED 99 for standard shipping
+    const freeShippingThreshold = 99;
     const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
     const amountAway = Math.max(0, freeShippingThreshold - subtotal);
 
@@ -127,24 +128,14 @@ const Cart: React.FC = () => {
                         </div>
 
                         <div className="p-6 border border-white">
-                            <div className="flex justify-between text-zinc-500 mb-2">
-                                <span className="text-sm">Subtotal:</span>
-                                <span className="font-bold text-black text-sm">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="border-t border-outline pt-4 flex justify-between items-start">
-                                <div>
-                                    <span className="text-lg font-bold">Total</span>
-                                    <p className="text-[10px] text-zinc-500 mt-1">Shipping charges may apply <span className="material-symbols-outlined text-[12px] align-middle">info</span></p>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-lg font-bold">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                                    <p className="text-[10px] text-zinc-500">Including VAT</p>
-                                </div>
-                            </div>
+                            <OrderSummary
+                                subtotal={subtotal}
+                                shipping={shipping}
+                                itemsCount={items.length}
+                                tax={tax}
+                            />
                         </div>
                     </div>
-
-
 
                     {/* Need Help */}
                     <div className="mt-12 pt-8 border-t border-outline">
@@ -196,19 +187,7 @@ const Cart: React.FC = () => {
                         </div>
 
                         <div className="p-4 space-y-4">
-                            {/* BNPL */}
-                            {total > 0 && (
-                                <div className="border border-outline rounded-xl p-4 flex items-center justify-between">
-                                    <div className="text-[10px] leading-relaxed">
-                                        <p className="text-zinc-500">Pay <span className="underline font-bold text-black">4 interest-free</span> payments of</p>
-                                        <p className="text-zinc-500 font-bold">AED {(total / 4).toLocaleString(undefined, { minimumFractionDigits: 2 })}/ month with</p>
-                                    </div>
-                                    <div className="flex gap-1">
-                                        <div className="bg-black text-white px-1 rounded text-[10px] font-bold">tabby</div>
-                                        <div className="bg-pink-400 text-white px-1 rounded text-[10px] font-bold">tamara</div>
-                                    </div>
-                                </div>
-                            )}
+                            <InstallmentWidget total={total} />
 
                             <button
                                 disabled={items.length === 0}
@@ -228,18 +207,10 @@ const Cart: React.FC = () => {
                                 <img alt="Visa" className="h-4 object-contain opacity-70 grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeeeNAn3NgooItWNHLoHAr8UhsIbzvxGCoWKcyytofdngcNUjClSpxo11GBXiDZlZSFoy_vdfcpbFgAnsEP_ZekoRwJVdTu1Fh3ieXeL2aMjUp7RwDmpr0vPdAm6ycHhYDLkAXidxlkd_t_nUKaetf296LS5IUa0SW5OQfrbyWjNa1VgO-t3bhxUfDzIexsXNqxQN4Ch6kPaGLiuphcLCslUnys8S6MmpxR8rvEPBQhxzjDzLkZXFJkkwNuPQ_WWxY4l4HtZtlKng" />
                                 <img alt="Mastercard" className="h-4 object-contain opacity-70 grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCaEgLecwsqV-cVjvP9mF46h71y4ccuAUH910OC_op0b9cMxg8h4TFrUvKMnBGahooeQLOwdzdr4e2xVsGF7uVFMnr8dQ_B1PNuzKDYyymKe-wRwEg3WkbL11e_hfoYMGd1Nh5w-Dzr8MK-Hx5cos7I9GwiruWTnrmzzraiXZRRf2iTgxd44jaGCDQPpQqhn9GM7TUgerq-TINhf-czvDXLvuMemSNt4CMjo5v9-4sVwbR4EkkaQr5OptjrA3MwyQmIpq877uz2ZA" />
                                 <img alt="Apple Pay" className="h-4 object-contain opacity-70 grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIqvvJthFF4Qz56LwVI5DO7LBFwOAsFwkY0j9NG37_YwXJGG8x7TBmfFZyGjhVcLgnoAm83wqw9sbkTYQNy3ZgmCsupzdNnkmXK-dwuIde3EUWcd_Zhtl_n8Gvx1iyk_Zx0Rg9im2t_MjFnodKAV1O6MJTBnWbHWLZZqMCgbLRqihnx8TDmwN-Jpb84Xu0QQossleoP-yvEAag-Zg2yVAHyA_QqUWcj7DmMFW-QqUWcj7DmMFW-PuH8TK_lz0EFG3VXG-LuhaGDzlxEVHDR1uqxEn8" />
-                                <div className="bg-black text-white px-1 text-[8px] font-bold text-center rounded">tabby</div>
+                                <div className="bg-black text-white px-1 rounded text-[10px] font-bold">tabby</div>
                                 <div className="flex items-center gap-1">
                                     <div className="bg-teal-700 text-white w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold">C</div>
                                     <span className="text-[8px] font-bold">CASH</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <div className="bg-amber-600 text-white w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold">S</div>
-                                    <span className="text-[8px] font-bold">shukran</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <div className="bg-amber-500 text-white w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold font-serif">S</div>
-                                    <span className="text-[8px] font-bold">Pay</span>
                                 </div>
                             </div>
                         </div>

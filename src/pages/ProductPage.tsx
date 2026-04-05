@@ -5,6 +5,8 @@ import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
 import { useFavoritesStore } from '../store/useFavoritesStore';
 import toast from 'react-hot-toast';
+import InstallmentWidget from '../components/InstallmentWidget';
+import ProductCard from '../components/ProductCard';
 
 const ProductPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -166,18 +168,10 @@ const ProductPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Pay Installments Mockup */}
-          <div className="mb-8 p-4 border border-neutral-100 rounded-lg bg-neutral-50/50 flex items-center gap-4">
-            <div className="text-[12px] leading-tight">
-              Pay <span className="font-bold underline">4 interest-free</span> payments of <br />
-              <span className="font-bold">AED {((product.sale_price || product.price) / 4).toFixed(2)} / mo</span> with
-            </div>
-            <div className="flex gap-2 ml-auto grayscale">
-              <span className="text-[14px] font-black italic tracking-tighter">tabby</span>
-              <span className="w-px h-6 bg-neutral-300"></span>
-              <span className="text-[14px] font-black italic tracking-tighter">tamara</span>
-            </div>
-          </div>
+          <InstallmentWidget
+            total={product.sale_price || product.price}
+            className="mb-8"
+          />
 
           <div className="mb-8">
             <p className="text-[12px] text-neutral-500 uppercase tracking-widest mb-3">
@@ -255,55 +249,7 @@ const ProductPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Accordions */}
-          <div className="border-t border-neutral-100 divide-y divide-neutral-100">
-            <div className="py-5 bg-white">
-              <button
-                onClick={() => setActiveAccordion(activeAccordion === 'desc' ? null : 'desc')}
-                className="w-full flex justify-between items-center outline-none group"
-              >
-                <span className="text-[13px] font-bold uppercase tracking-widest">Description & Care</span>
-                <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'desc' ? 'rotate-180' : ''}`}>expand_more</span>
-              </button>
-              {activeAccordion === 'desc' && (
-                <div className="mt-4 text-[13px] text-neutral-600 leading-relaxed font-body">
-                  <p className="mb-4">{product.description}</p>
-                  <ul className="list-disc pl-5 space-y-2">
-                    <li>Premium lightweight fabric blend</li>
-                    <li>Artisanal hand-finished detailing</li>
-                    <li>Occasion: {product.occasion}</li>
-                    <li>Designed for a relaxed yet refined fit</li>
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            <div className="py-5 bg-white">
-              <button
-                onClick={() => setActiveAccordion(activeAccordion === 'spec' ? null : 'spec')}
-                className="w-full flex justify-between items-center outline-none"
-              >
-                <span className="text-[13px] font-bold uppercase tracking-widest">Fabric & Logistics</span>
-                <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'spec' ? 'rotate-180' : ''}`}>expand_more</span>
-              </button>
-              {activeAccordion === 'spec' && (
-                <div className="mt-4 text-[13px] text-neutral-600 space-y-3 font-body">
-                  <div className="flex justify-between py-1 border-b border-neutral-50">
-                    <span className="font-bold">Material</span>
-                    <span>100% Organza Silk</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-neutral-50">
-                    <span className="font-bold">Shipping Weight</span>
-                    <span>0.85 kg</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-neutral-50">
-                    <span className="font-bold">Product ID</span>
-                    <span className="uppercase">{product.id.split('-')[0]}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <ProductAccordions product={product} activeAccordion={activeAccordion} setActiveAccordion={setActiveAccordion} />
         </div>
       </main>
 
@@ -318,15 +264,7 @@ const ProductPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {relatedProducts.map(item => (
-                <Link key={item.id} to={`/product/${item.id}`} className="group bg-white p-4 shadow-sm hover:shadow-xl transition-all duration-500">
-                  <div className="aspect-[3/4] overflow-hidden mb-4 bg-[#F8F8F8]">
-                    <img alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src={item.image_url} />
-                  </div>
-                  <div className="text-center">
-                    <h4 className="text-[14px] font-bold mb-1 italic font-serif">{item.name}</h4>
-                    <p className="text-[12px] font-black">AED {item.price}</p>
-                  </div>
-                </Link>
+                <ProductCard key={item.id} product={item} />
               ))}
             </div>
           </div>
@@ -335,5 +273,62 @@ const ProductPage: React.FC = () => {
     </div>
   );
 };
+
+interface AccordionProps {
+  product: Product;
+  activeAccordion: string | null;
+  setActiveAccordion: (id: string | null) => void;
+}
+
+const ProductAccordions: React.FC<AccordionProps> = ({ product, activeAccordion, setActiveAccordion }) => (
+  <div className="border-t border-neutral-100 divide-y divide-neutral-100">
+    <div className="py-5 bg-white">
+      <button
+        onClick={() => setActiveAccordion(activeAccordion === 'desc' ? null : 'desc')}
+        className="w-full flex justify-between items-center outline-none group"
+      >
+        <span className="text-[13px] font-bold uppercase tracking-widest">Description & Care</span>
+        <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'desc' ? 'rotate-180' : ''}`}>expand_more</span>
+      </button>
+      {activeAccordion === 'desc' && (
+        <div className="mt-4 text-[13px] text-neutral-600 leading-relaxed font-body">
+          <p className="mb-4">{product.description}</p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Premium lightweight fabric blend</li>
+            <li>Artisanal hand-finished detailing</li>
+            <li>Occasion: {product.occasion}</li>
+            <li>Designed for a relaxed yet refined fit</li>
+          </ul>
+        </div>
+      )}
+    </div>
+
+    <div className="py-5 bg-white">
+      <button
+        onClick={() => setActiveAccordion(activeAccordion === 'spec' ? null : 'spec')}
+        className="w-full flex justify-between items-center outline-none"
+      >
+        <span className="text-[13px] font-bold uppercase tracking-widest">Fabric & Logistics</span>
+        <span className={`material-symbols-outlined transition-transform duration-300 ${activeAccordion === 'spec' ? 'rotate-180' : ''}`}>expand_more</span>
+      </button>
+      {activeAccordion === 'spec' && (
+        <div className="mt-4 text-[13px] text-neutral-600 space-y-3 font-body">
+          <div className="flex justify-between py-1 border-b border-neutral-50">
+            <span className="font-bold">Material</span>
+            <span>100% Organza Silk</span>
+          </div>
+          <div className="flex justify-between py-1 border-b border-neutral-50">
+            <span className="font-bold">Shipping Weight</span>
+            <span>0.85 kg</span>
+          </div>
+          <div className="flex justify-between py-1 border-b border-neutral-50">
+            <span className="font-bold">Product ID</span>
+            <span className="uppercase">{product.id.split('-')[0]}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+);
 
 export default ProductPage;

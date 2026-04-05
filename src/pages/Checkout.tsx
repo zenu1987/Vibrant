@@ -1,72 +1,25 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
-import { insforge } from '../lib/insforge';
 import { useAppContext } from '../lib/AppContext';
-import toast from 'react-hot-toast';
+import { useOrder } from '../hooks/useOrder';
+import OrderSummary from '../components/OrderSummary';
 
 const Checkout: React.FC = () => {
-    const { items, getSubtotal, clearCart } = useCartStore();
+    const { items, getSubtotal } = useCartStore();
     const navigate = useNavigate();
-
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const subtotal = getSubtotal();
-    const shipping = subtotal > 0 ? 0 : 0; // Example standard ground free shipping
-    const total = subtotal + shipping; // Assuming tax is inclusive or omitted
-
     const { user } = useAppContext();
 
-    const handlePlaceOrder = async (e: React.FormEvent<HTMLFormElement>) => {
+    const subtotal = getSubtotal();
+    const shipping = subtotal > 0 ? 0 : 0;
+    const total = subtotal + shipping;
+
+    const { placeOrder, isSubmitting } = useOrder();
+
+    const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-
-        if (items.length === 0) {
-            toast.error("Your basket requires items to perform a checkout.");
-            return;
-        }
-
-        setIsSubmitting(true);
-        const form = e.currentTarget;
-        const formData = new FormData(form);
-
-        const email = formData.get('email') as string;
-        const phone = formData.get('phone') as string;
-        const name = formData.get('name') as string;
-        const emirate = formData.get('emirate') as string;
-        const area = formData.get('area') as string;
-        const building = formData.get('building') as string;
-
-        if (!name || !email || !phone || !emirate || !area || !building) {
-            toast.error("Please complete all shipping address fields before placing your order.");
-            setIsSubmitting(false);
-            return;
-        }
-
-        const payload = {
-            user_id: user?.id,
-            email,
-            phone,
-            name,
-            emirate,
-            area,
-            building,
-            total,
-            items,
-            status: 'pending'
-        };
-
-        const { error } = await insforge.database.from('orders').insert(payload);
-
-        if (error) {
-            toast.error(error.message);
-            setIsSubmitting(false);
-            return;
-        }
-
-        clearCart();
-        setIsSubmitting(false);
-        toast.success("Order PLACED successfully! Thank you for shopping with RYVA.");
-        navigate('/profile');
+        const formData = new FormData(e.currentTarget);
+        placeOrder(formData, total);
     };
 
     return (
@@ -95,7 +48,7 @@ const Checkout: React.FC = () => {
 
             <main className="max-w-[1440px] mx-auto px-6 lg:px-12 py-10 grid grid-cols-1 lg:grid-cols-2 gap-12">
                 {/* Left Column */}
-                <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-12">
+                <form id="checkout-form" onSubmit={handleFormSubmit} className="space-y-12">
                     {/* Shipping Method */}
                     <section>
                         <h2 className="text-[22px] font-bold mb-6">Select a shipping method</h2>
@@ -215,24 +168,12 @@ const Checkout: React.FC = () => {
                             )}
                         </div>
 
-                        <div className="py-6 space-y-4">
-                            <div className="flex justify-between text-base font-bold">
-                                <span>Subtotal:</span>
-                                <span><span className="text-[13px] font-normal">AED</span> {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <div className="flex justify-between items-center text-[15px]">
-                                <span className="font-bold">Standard Ground Shipping</span>
-                                <span className="text-[#4CAF50] font-bold uppercase text-[13px]">{shipping === 0 ? 'Free' : `AED ${shipping}`}</span>
-                            </div>
-                        </div>
-
-                        <div className="pt-4 space-y-1">
-                            <div className="flex justify-between items-baseline text-[22px] font-extrabold">
-                                <span>Total</span>
-                                <span><span className="text-[16px] font-bold">AED</span> {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            </div>
-                            <p className="text-[11px] text-gray-400 font-medium">(Inclusive of any applicable VAT)</p>
-                        </div>
+                        <OrderSummary
+                            subtotal={subtotal}
+                            shipping={shipping}
+                            itemsCount={items.length}
+                            className="pt-6"
+                        />
                     </div>
 
                     <div className="space-y-4">

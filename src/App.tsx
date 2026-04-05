@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import Favorites from './pages/Favorites';
 import { Toaster } from 'react-hot-toast';
 import { useLocation } from 'react-router-dom';
+import MobileBottomNav from './components/MobileBottomNav';
 
 const AppContent: React.FC = () => {
   const location = useLocation();
@@ -35,11 +36,14 @@ const AppContent: React.FC = () => {
         <Route path="/favorites" element={<Favorites />} />
       </Routes>
       {!hideGlobalLayout && <Footer />}
+      {!hideGlobalLayout && <MobileBottomNav />}
 
       {/* Floating Quick Action (Mobile Only) */}
-      <button className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-br from-primary to-primary-container text-white rounded-full flex items-center justify-center editorial-shadow z-50 transition-transform active:scale-90 shadow-lg shadow-primary/30">
-        <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>bolt</span>
-      </button>
+      {!hideGlobalLayout && (
+        <button className="md:hidden fixed bottom-24 right-6 w-14 h-14 bg-gradient-to-br from-primary to-primary-container text-white rounded-full flex items-center justify-center editorial-shadow z-50 transition-transform active:scale-90 shadow-lg shadow-primary/30">
+          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>bolt</span>
+        </button>
+      )}
     </div>
   );
 };

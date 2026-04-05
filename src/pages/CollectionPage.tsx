@@ -5,6 +5,7 @@ import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
 import { useFavoritesStore } from '../store/useFavoritesStore';
 import toast from 'react-hot-toast';
+import ProductCard from '../components/ProductCard';
 
 const CollectionPage: React.FC = () => {
   const { category } = useParams<{ category?: string }>();
@@ -15,7 +16,6 @@ const CollectionPage: React.FC = () => {
   const { toggleFavorite, isFavorite } = useFavoritesStore();
 
   const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filters State
@@ -47,7 +47,7 @@ const CollectionPage: React.FC = () => {
     fetchProducts();
   }, []);
 
-  useEffect(() => {
+  const filteredProducts = useMemo(() => {
     let result = [...allProducts];
 
     // Category Filter
@@ -67,10 +67,13 @@ const CollectionPage: React.FC = () => {
 
     // Price Filter
     if (priceRange !== 'ALL') {
-      const [min, max] = priceRange.split('-').map(v => parseInt(v.replace(/[^0-9]/g, '')));
+      const parts = priceRange.split('-');
+      const min = parseInt(parts[0].replace(/[^0-9]/g, ''));
+      const max = parts[1] ? parseInt(parts[1].replace(/[^0-9]/g, '')) : null;
+
       result = result.filter(p => {
         const pPrice = p.sale_price || p.price;
-        if (max) return pPrice >= min && pPrice <= max;
+        if (max !== null) return pPrice >= min && pPrice <= max;
         return pPrice >= min;
       });
     }
@@ -93,7 +96,7 @@ const CollectionPage: React.FC = () => {
       result.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     }
 
-    setFilteredProducts(result);
+    return result;
   }, [allProducts, selectedCategory, selectedColor, selectedSize, priceRange, sortOrder, searchParams]);
 
   const uniqueCategories = useMemo(() => {
@@ -211,77 +214,8 @@ const CollectionPage: React.FC = () => {
       {/* Product Grid */}
       {filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
-          {filteredProducts.map((product) => (
-            <div key={product.id} className="group cursor-pointer">
-              <Link to={`/product/${product.id}`} className="block relative aspect-[3/4] bg-[#F8F8F8] overflow-hidden mb-4">
-                <img
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  src={product.image_url}
-                />
-
-                {/* Sale / New Badges */}
-                {product.is_sale && (
-                  <span className="absolute top-4 left-4 bg-error text-white text-[10px] px-2 py-1 font-bold">SALE</span>
-                )}
-                {new Date().getTime() - new Date(product.created_at || '').getTime() < 7 * 24 * 60 * 60 * 1000 && !product.is_sale && (
-                  <span className="absolute top-4 left-4 bg-black text-white text-[10px] px-2 py-1 font-bold tracking-widest">NEW</span>
-                )}
-
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.preventDefault();
-                    const currentlyFaved = isFavorite(product.id);
-                    toggleFavorite(product);
-                    if (!currentlyFaved) toast.success("Saved to favorites!");
-                    else toast.success("Removed from favorites");
-                  }}
-                  className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center hover:bg-white transition-all shadow-sm active:scale-90 z-10"
-                >
-                  <span
-                    className="material-symbols-outlined !text-[20px]"
-                    style={{ fontVariationSettings: isFavorite(product.id) ? "'FILL' 1" : "'FILL' 0" }}
-                  >
-                    favorite
-                  </span>
-                </button>
-
-                {/* Quick Add Overlay */}
-                <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      addItem(product);
-                      toast.success(`'${product.name}' added to bag`);
-                    }}
-                    className="w-full py-3 bg-black text-white text-[10px] font-bold uppercase tracking-widest hover:bg-primary transition-colors duration-300 shadow-xl"
-                  >
-                    Quick Add to Bag
-                  </button>
-                </div>
-              </Link>
-
-              <div className="space-y-1.5 text-center">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
-                  {product.category}
-                </p>
-                <h3 className="text-[14px] text-black font-medium leading-snug group-hover:underline italic font-serif">
-                  {product.name}
-                </h3>
-                <div className="flex items-center justify-center space-x-3">
-                  {product.is_sale ? (
-                    <>
-                      <span className="text-[14px] font-bold text-error">AED {product.sale_price}</span>
-                      <span className="text-[12px] text-on-surface-variant line-through font-light">AED {product.price}</span>
-                    </>
-                  ) : (
-                    <span className="text-[14px] font-bold">AED {product.price}</span>
-                  )}
-                </div>
-              </div>
-            </div>
+          {filteredProducts.map((product, idx) => (
+            <ProductCard key={product.id} product={product} priority={idx < 4} />
           ))}
         </div>
       ) : (
