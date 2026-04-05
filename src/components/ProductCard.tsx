@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Product } from '../lib/insforge';
 import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useAppContext } from '../lib/AppContext';
+import AedSymbol from './AedSymbol';
 import toast from 'react-hot-toast';
 
 interface ProductCardProps {
@@ -55,11 +56,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) 
                 <div className="flex items-center justify-center gap-2">
                     {product.is_sale ? (
                         <>
-                            <span className="text-[12px] font-black text-error">{t('AED', 'درهم')} {product.sale_price}</span>
-                            <span className="text-[10px] text-neutral-400 line-through">{t('AED', 'درهم')} {product.price}</span>
+                            <span className="text-[12px] font-black text-error"><AedSymbol size="1.1em" /> {product.sale_price}</span>
+                            <span className="text-[10px] text-neutral-400 line-through"><AedSymbol size="1em" /> {product.price}</span>
                         </>
                     ) : (
-                        <p className="text-[12px] font-black">{t('AED', 'درهم')} {product.price}</p>
+                        <p className="text-[12px] font-black"><AedSymbol size="1.1em" /> {product.price}</p>
                     )}
                 </div>
             </div>

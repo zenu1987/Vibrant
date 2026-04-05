@@ -156,9 +156,9 @@ const CollectionPage: React.FC = () => {
               className="filter-select min-w-[140px]"
             >
               <option value="ALL">{t('PRICE RANGE', 'نطاق السعر')}</option>
-              <option value="0-100">{t('AED 0 - AED 100', 'درهم 0 - درهم 100')}</option>
-              <option value="100-200">{t('AED 100 - AED 200', 'درهم 100 - درهم 200')}</option>
-              <option value="200-500">{t('AED 200 - AED 500', 'درهم 200 - درهم 500')}</option>
+              <option value="0-100">{t('AED 0 - د.إ 100', 'درهم 0 - د.إ 100')}</option>
+              <option value="100-200">{t('AED 100 - د.إ 200', 'درهم 100 - د.إ 200')}</option>
+              <option value="200-500">{t('AED 200 - د.إ 500', 'درهم 200 - د.إ 500')}</option>
               <option value="500-10000">{t('AED 500+', 'درهم 500+')}</option>
             </select>
           </div>

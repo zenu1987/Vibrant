@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAppContext } from '../lib/AppContext';
+import AedSymbol from './AedSymbol';
 
 interface OrderItem {
     name: string;
@@ -68,7 +69,7 @@ const OrderCard: React.FC<OrderProps> = ({ order }) => {
 
                 <div className="flex-grow w-full md:w-auto text-center md:text-left">
                     <p className="text-on-surface-variant uppercase tracking-tighter text-[0.65rem] mb-1">{t('Total Amount', 'المبلغ الإجمالي')}</p>
-                    <p className="font-bold text-on-surface">{t('AED', 'درهم')} {order.total?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                    <p className="font-bold text-on-surface flex items-center gap-1 leading-none"><AedSymbol size="1.2em" /> {order.total?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                 </div>
 
                 <div className="flex gap-3 w-full md:w-auto justify-center">

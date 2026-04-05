@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAppContext } from '../lib/AppContext';
+import AedSymbol from '../components/AedSymbol';
 import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useCartStore } from '../store/useCartStore';
 import toast from 'react-hot-toast';
@@ -79,12 +80,12 @@ const Favorites: React.FC = () => {
                                         {item.name}
                                     </Link>
                                     <div className="flex items-center gap-3 mt-2">
-                                        <p className={`font-bold ${item.is_sale ? 'text-secondary' : 'text-on-surface'}`}>
-                                            {t('AED', 'درهم')} {(item.is_sale ? (item.sale_price || item.price) : item.price).toLocaleString()}
+                                        <p className={`font-bold flex items-center gap-1 ${item.is_sale ? 'text-secondary' : 'text-on-surface'}`}>
+                                            <AedSymbol size="1.1em" /> {(item.is_sale ? (item.sale_price || item.price) : item.price).toLocaleString()}
                                         </p>
                                         {item.is_sale && (
-                                            <p className="text-sm font-medium text-on-surface-variant line-through">
-                                                {t('AED', 'درهم')} {item.price.toLocaleString()}
+                                            <p className="text-sm font-medium text-on-surface-variant line-through flex items-center gap-1">
+                                                <AedSymbol size="1em" /> {item.price.toLocaleString()}
                                             </p>
                                         )}
                                     </div>

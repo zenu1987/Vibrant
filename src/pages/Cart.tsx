@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
 import { useAppContext } from '../lib/AppContext';
+import AedSymbol from '../components/AedSymbol';
 import toast from 'react-hot-toast';
 import OrderSummary from '../components/OrderSummary';
 import InstallmentWidget from '../components/InstallmentWidget';
@@ -89,8 +90,8 @@ const Cart: React.FC = () => {
                                                 {t('Only a few left in stock, order now', 'بقي عدد قليل فقط في المخزون، اطلب الآن')}
                                             </div>
                                         </div>
-                                        <div className="col-span-2 font-bold">
-                                            <span className="text-sm border-b-2 border-black/0 inline-block">{t('AED', 'درهم')}</span> {itemPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <div className="col-span-2 font-bold flex items-center gap-1">
+                                            <AedSymbol size="1.2em" /> {itemPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                         </div>
                                         <div className="col-span-2">
                                             <div className="border border-outline rounded p-2 flex justify-between items-center w-24">
@@ -105,8 +106,8 @@ const Cart: React.FC = () => {
                                                 {t('Remove', 'إزالة')}
                                             </button>
                                         </div>
-                                        <div className="col-span-1 text-right font-bold">
-                                            <span className="text-sm">{t('AED', 'درهم')}</span> {itemTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        <div className="col-span-1 text-right font-bold flex items-center justify-end gap-1">
+                                            <AedSymbol size="1.1em" /> {itemTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                         </div>
                                     </div>
                                 </div>
@@ -155,22 +156,22 @@ const Cart: React.FC = () => {
                     <div className="border border-outline rounded-xl p-4 bg-white">
                         {amountAway > 0 ? (
                             <>
-                                <p className="text-[11px] text-zinc-600 text-center font-medium mb-3">{t('Add AED', 'أضف')} {amountAway.toLocaleString(undefined, { minimumFractionDigits: 2 })} {t('more to enjoy Free Shipping', 'درهم أكثر للاستمتاع بشحن مجاني')}</p>
+                                <p className="text-[11px] text-zinc-600 text-center font-medium mb-3 flex items-center justify-center gap-1">{t('Add', 'أضف')} <AedSymbol size="1.1em" /> {amountAway.toLocaleString(undefined, { minimumFractionDigits: 2 })} {t('more to enjoy Free Shipping', 'أكثر للاستمتاع بشحن مجاني')}</p>
                                 <div className="flex items-center gap-2 text-[10px] text-zinc-400">
-                                    <span>{t('AED 0', '0 درهم')}</span>
+                                    <span className="flex items-center gap-0.5"><AedSymbol size="1em" /> 0</span>
                                     <div className="flex-grow bg-zinc-200 h-1.5 rounded-full overflow-hidden">
                                         <div className="bg-zinc-800 h-full rounded-full transition-all" style={{ width: `${freeShippingProgress}%` }}></div>
                                     </div>
-                                    <span>{t('AED', 'درهم')} {freeShippingThreshold}</span>
+                                    <span className="flex items-center gap-0.5"><AedSymbol size="1em" /> {freeShippingThreshold}</span>
                                 </div>
                             </>
                         ) : (
                             <>
                                 <p className="text-[11px] text-green-700 text-center font-medium mb-3">{t('Yayyy, Enjoy Free Shipping on Standard Shipping', 'رائع، استمتع بشحن مجاني على الشحن العادي')}</p>
                                 <div className="flex items-center gap-2 text-[10px] text-zinc-400">
-                                    <span>{t('AED 0', '0 درهم')}</span>
+                                    <span className="flex items-center gap-0.5"><AedSymbol size="1em" /> 0</span>
                                     <div className="flex-grow bg-green-700 h-1.5 rounded-full"></div>
-                                    <span>{t('AED', 'درهم')} {freeShippingThreshold}</span>
+                                    <span className="flex items-center gap-0.5"><AedSymbol size="1em" /> {freeShippingThreshold}</span>
                                 </div>
                             </>
                         )}
@@ -179,8 +180,8 @@ const Cart: React.FC = () => {
                     {/* Order Summary Card */}
                     <div className="border border-outline rounded-xl overflow-hidden">
                         <div className="p-6 text-center border-b border-outline">
-                            <h2 className="font-bold text-sm">
-                                {t('Total', 'الإجمالي')} ({items.length} {items.length === 1 ? t('item', 'منتج') : t('items', 'منتجات')}): {t('AED', 'درهم')} {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            <h2 className="font-bold text-sm flex items-center justify-center gap-1">
+                                {t('Total', 'الإجمالي')} ({items.length} {items.length === 1 ? t('item', 'منتج') : t('items', 'منتجات')}): <AedSymbol size="1.2em" /> {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </h2>
                         </div>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { insforge, Product } from '../lib/insforge';
+import AedSymbol from '../components/AedSymbol';
 import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
 import { useFavoritesStore } from '../store/useFavoritesStore';
@@ -182,11 +183,11 @@ const ProductPage: React.FC = () => {
           <div className="flex items-baseline gap-3 mb-3">
             {product.is_sale ? (
               <>
-                <span className="text-[32px] font-black tracking-tight text-error">AED {product.sale_price}</span>
-                <span className="text-[16px] text-neutral-400 line-through">AED {product.price}</span>
+                <span className="text-secondary font-bold text-3xl flex items-center gap-2"><AedSymbol size="1.2em" /> {product.sale_price}</span>
+                <span className="text-on-surface-variant line-through text-lg flex items-center gap-2"><AedSymbol size="1em" /> {product.price}</span>
               </>
             ) : (
-              <span className="text-[32px] font-black tracking-tight text-black">AED {product.price}</span>
+              <span className="text-on-surface font-black text-4xl flex items-center gap-3"><AedSymbol size="1.3em" /> {product.price}</span>
             )}
             <span className="text-[11px] text-neutral-500 uppercase tracking-widest">{t('Inclusive of VAT', 'شامل ضريبة القيمة المضافة')}</span>
           </div>
@@ -194,7 +195,7 @@ const ProductPage: React.FC = () => {
           <div className="flex flex-col gap-2 mb-8 text-[12px] text-neutral-800 border-y border-neutral-100 py-4">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">local_shipping</span>
-              <span className="font-bold">{t('Free Shipping on orders over AED 150', 'شحن مجاني للطلبات الأكثر من 150 درهم')}</span>
+              <span className="font-bold whitespace-nowrap flex items-center gap-1">{t('Free Shipping on orders over', 'شحن مجاني للطلبات الأكثر من')} <AedSymbol size="1.2em" /> 150</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">cached</span>

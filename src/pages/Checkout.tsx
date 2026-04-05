@@ -4,6 +4,7 @@ import { useCartStore } from '../store/useCartStore';
 import { useAppContext } from '../lib/AppContext';
 import { useOrder } from '../hooks/useOrder';
 import OrderSummary from '../components/OrderSummary';
+import AedSymbol from '../components/AedSymbol';
 
 const Checkout: React.FC = () => {
     const { items, getSubtotal } = useCartStore();
@@ -161,7 +162,7 @@ const Checkout: React.FC = () => {
                                                 <p>Color: {item.color?.[0] || 'Standard'}</p>
                                                 <div className="flex justify-between items-end mt-2">
                                                     <span className="text-gray-500">Qty: {item.quantity}</span>
-                                                    <span className="text-black font-bold text-[14px]">Price: <span className="text-xs">AED</span> {(item.is_sale && item.sale_price ? item.sale_price : item.price).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                    <span className="text-black font-bold text-[14px] flex items-center gap-1">{t('Price:', 'السعر:')}<AedSymbol size="1.1em" /> {(item.is_sale && item.sale_price ? item.sale_price : item.price).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                                 </div>
                                             </div>
                                         </div>
