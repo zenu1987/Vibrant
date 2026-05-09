@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Product } from '../lib/insforge';
+import { Product } from '../lib/supabase';
 import { useFavoritesStore } from '../store/useFavoritesStore';
 import { useAppContext } from '../lib/AppContext';
 import AedSymbol from './AedSymbol';

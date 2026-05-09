@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../lib/AppContext';
-import { insforge } from '../lib/insforge';
+import { supabase } from '../lib/supabase';
 import OrderCard from '../components/OrderCard';
 
 const Profile: React.FC = () => {
@@ -18,7 +18,7 @@ const Profile: React.FC = () => {
     }, [isLoggedIn, navigate, user]);
 
     const fetchOrders = async () => {
-        const { data, error } = await insforge.database
+        const { data, error } = await supabase
             .from('orders')
             .select('*')
             .eq('user_id', user.id)

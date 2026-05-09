@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { insforge } from '../lib/insforge';
+import { supabase } from '../lib/supabase';
 import { useAppContext } from '../lib/AppContext';
 import toast from 'react-hot-toast';
 import AuthBenefits from '../components/AuthBenefits';
@@ -20,7 +20,7 @@ const Login: React.FC = () => {
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         if (email && password) {
-            const { error } = await insforge.auth.signInWithPassword({ email, password });
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) {
                 if (error.message.toLowerCase().match(/email|confirm|verif/)) {
                     setNeedsVerification(true);
@@ -36,9 +36,11 @@ const Login: React.FC = () => {
     };
 
     const handleGoogleLogin = async () => {
-        const { error } = await insforge.auth.signInWithOAuth({
+        const { error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
-            redirectTo: window.location.origin + from
+            options: {
+                redirectTo: window.location.origin + from
+            }
         });
         if (error) toast.error(error.message);
     };
@@ -46,7 +48,7 @@ const Login: React.FC = () => {
     const handleVerify = async (e: React.FormEvent) => {
         e.preventDefault();
         if (email && otp) {
-            const { error } = await insforge.auth.verifyEmail({ email, otp });
+            const { error } = await supabase.auth.verifyOtp({ email, token: otp, type: 'email' });
             if (error) {
                 toast.error(error.message);
             } else {

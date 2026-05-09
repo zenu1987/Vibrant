@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { insforge } from '../lib/insforge';
+import { supabase } from '../lib/supabase';
 import { useCartStore } from '../store/useCartStore';
 import { useAppContext } from '../lib/AppContext';
 import toast from 'react-hot-toast';
@@ -44,7 +44,7 @@ export const useOrder = () => {
                 status: 'pending'
             };
 
-            const { error } = await insforge.database.from('orders').insert(payload);
+            const { error } = await supabase.from('orders').insert(payload);
 
             if (error) throw error;
 

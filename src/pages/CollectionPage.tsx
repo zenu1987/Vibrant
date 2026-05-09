@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { insforge, Product } from '../lib/insforge';
+import { supabase, Product } from '../lib/supabase';
 import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
 import { useFavoritesStore } from '../store/useFavoritesStore';
@@ -34,7 +34,7 @@ const CollectionPage: React.FC = () => {
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        const { data, error } = await insforge.database.from('products').select('*');
+        const { data, error } = await supabase.from('products').select('*');
         if (error) throw error;
         setAllProducts(data || []);
       } catch (err) {

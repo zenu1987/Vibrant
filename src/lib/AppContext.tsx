@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { insforge } from './insforge';
+import { supabase } from './supabase';
 
 interface AppContextType {
     isLoggedIn: boolean;
@@ -21,7 +21,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
 
     const checkSession = async () => {
-        const { data } = await insforge.auth.getCurrentUser();
+        const { data } = await supabase.auth.getUser();
         setIsLoggedIn(!!data?.user);
         setUser(data?.user || null);
     };
@@ -45,7 +45,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const logout = async () => {
-        await insforge.auth.signOut();
+        await supabase.auth.signOut();
         setIsLoggedIn(false);
         setUser(null);
     };

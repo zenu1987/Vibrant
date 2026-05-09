@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { insforge, Product } from '../lib/insforge';
+import { supabase, Product } from '../lib/supabase';
 
 export default function TrendingNow() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -8,7 +8,7 @@ export default function TrendingNow() {
 
   useEffect(() => {
     const fetchTrending = async () => {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from('products')
         .select('*')
         .limit(4);

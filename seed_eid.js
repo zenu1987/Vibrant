@@ -1,11 +1,6 @@
-import { createClient } from '@insforge/sdk';
+import { createClient } from '@supabase/supabase-js';
 
-const PROJECT_CONF = {
-    baseUrl: 'https://7ckp3t54.ap-southeast.insforge.app',
-    anonKey: 'ik_438ed24d010a8864f489a8b66c7e7f7b',
-};
-
-const insforge = createClient(PROJECT_CONF);
+const insforge = createClient("https://mcbjezmhmkzudswrvaqt.supabase.co", "sb_publishable_6CUv2dL6bVfhKcWGnaSBqg_srlbjWKR");
 
 const products = [
     {
@@ -78,7 +73,7 @@ const products = [
 
 async function seed() {
     console.log("Seeding first 6 Eid Luxe products...");
-    const { data, error } = await insforge.database.from('products').insert(products).select();
+    const { data, error } = await insforge.from('products').insert(products).select();
     if (error) {
         console.error("Error seeding Eid Luxe:", error);
     } else {

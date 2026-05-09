@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Product } from '../lib/insforge';
+import { Product } from '../lib/supabase';
 
 export interface CartItem extends Product {
     quantity: number;

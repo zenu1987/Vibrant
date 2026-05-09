@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { insforge, Product } from '../lib/insforge';
+import { supabase, Product } from '../lib/supabase';
 import AedSymbol from '../components/AedSymbol';
 import { useAppContext } from '../lib/AppContext';
 import { useCartStore } from '../store/useCartStore';
@@ -68,7 +68,7 @@ const ProductPage: React.FC = () => {
       if (!id) return;
       setLoading(true);
       try {
-        const { data: productData, error: productError } = await insforge.database
+        const { data: productData, error: productError } = await supabase
           .from('products')
           .select('*')
           .eq('id', id)
@@ -84,7 +84,7 @@ const ProductPage: React.FC = () => {
           setSelectedColor(productData.color[0]);
         }
 
-        const { data: relatedData } = await insforge.database
+        const { data: relatedData } = await supabase
           .from('products')
           .select('*')
           .eq('category', productData.category)
